@@ -17,11 +17,15 @@ export async function getLetters(meId: string): Promise<LetterSummary[]> {
   return (data ?? []).map((r) => ({ id: r.id, title: r.title, excerpt: excerpt(r.body), visibility: r.visibility, byMe: r.created_by === meId, writtenAt: r.created_at }));
 }
 
-/** null for missing / deleted / private-to-someone-else / malformed ids (indistinguishable on purpose). */
+/**
+ * null for missing / deleted / private-to-someone-else / malformed ids (indistinguishable on purpose: none of these is an error).
+ * A real failure (network, database) throws instead, so a hiccup is never shown as "this letter isn't here" (-> friendly retryable error page).
+ */
 export async function getLetter(id: string, meId: string, partnerName: string, myName: string): Promise<LetterDetail | null> {
   if (!UUID.test(id)) return null;
   const { data, error } = await (await createClient()).from("letters").select(COLS).eq("id", id).is("deleted_at", null).maybeSingle<Row>();
-  if (error || !data) return null;
+  if (error) throw new Error("Letter could not be loaded");
+  if (!data) return null;
   return { id: data.id, title: data.title, body: data.body, visibility: data.visibility, byMe: data.created_by === meId, writtenAt: data.created_at,
     creatorName: data.created_by === meId ? myName : partnerName };
 }
