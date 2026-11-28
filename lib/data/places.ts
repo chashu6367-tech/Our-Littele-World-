@@ -32,11 +32,15 @@ export async function getPlaces(meId: string): Promise<PlaceSummary[]> {
   return rows.map((r) => summary(r, meId, urls));
 }
 
-/** null for missing / deleted / private-to-someone-else / malformed ids (indistinguishable on purpose). */
+/**
+ * null for missing / deleted / private-to-someone-else / malformed ids (indistinguishable on purpose: none of these is an error).
+ * A real failure (network, database) throws instead, so a hiccup is never shown as "this place isn't here" (-> friendly retryable error page).
+ */
 export async function getPlace(id: string, meId: string, partnerName: string, myName: string): Promise<PlaceDetail | null> {
   if (!UUID.test(id)) return null;
   const { data, error } = await (await createClient()).from("places").select(COLS).eq("id", id).is("deleted_at", null).maybeSingle<Row>();
-  if (error || !data) return null;
+  if (error) throw new Error("Place could not be loaded");
+  if (!data) return null;
   const urls = await signCovers(data.cover_path ? [data.cover_path] : []);
   return { ...summary(data, meId, urls), description: data.description, coverPath: data.cover_path,
     creatorName: data.created_by === meId ? myName : partnerName };
