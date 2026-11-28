@@ -72,7 +72,7 @@ export function HomeView({ ctx, preview }: { ctx: WorldContext; preview: HomePre
         <>
           <Section id="mem" title="Latest memories" items={preview.memories} empty="No memories yet." partner={partner} href={(id) => `/world/memories/${id}`} />
           <Section id="up" title="Coming up" items={preview.milestones} empty="Nothing marked ahead yet." partner={partner} />
-          <Section id="dream" title="Still to come" items={preview.dreams} empty="No dreams added yet." partner={partner} />
+          <Section id="dream" title="Still to come" items={preview.dreams} empty="No dreams still to come." partner={partner} />
         </>
       )}
 

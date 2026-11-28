@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { Check, Lock, Pencil, Play, Plus, Sparkles, Trash2, Undo2 } from "lucide-react";
@@ -21,6 +21,20 @@ function DreamCard({ d, partner, busy, onStatus, onEdit, onDelete }: {
 }) {
   const meta = STATUS_META[d.status];
   const done = d.status === "achieved";
+  const descId = useId();
+  const descRef = useRef<HTMLParagraphElement>(null);
+  const [open, setOpen] = useState(false);
+  const [clamped, setClamped] = useState(false);
+  // The four-line preview must never be the only way to read a dream (there is no detail page): show a toggle only when text is really cut off.
+  useEffect(() => {
+    const el = descRef.current;
+    if (!el || open) return;
+    const check = () => setClamped(el.scrollHeight > el.clientHeight + 1);
+    check();
+    const ro = new ResizeObserver(check);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [open, d.description]);
   return (
     <motion.li variants={rise} className="surface flex flex-col p-6">
       <div className="flex flex-wrap items-center gap-2 text-xs">
@@ -29,15 +43,25 @@ function DreamCard({ d, partner, busy, onStatus, onEdit, onDelete }: {
         {!d.byMe && <span className="text-muted">from {partner}</span>}
       </div>
       <h3 className={`mt-4 font-display text-2xl leading-snug ${done ? "text-muted" : ""}`}>{d.title}</h3>
-      {d.description && <p className="mt-2 line-clamp-4 whitespace-pre-wrap text-muted">{d.description}</p>}
+      {d.description && (
+        <div className="mt-2">
+          <p id={descId} ref={descRef} className={`whitespace-pre-wrap break-words text-muted ${open ? "" : "line-clamp-4"}`}>{d.description}</p>
+          {(clamped || open) && (
+            <button type="button" onClick={() => setOpen((v) => !v)} aria-expanded={open} aria-controls={descId} aria-label={`${open ? "Show less" : "Read all"} of ${d.title}`}
+              className="mt-1 flex min-h-11 items-center text-sm text-rose underline-offset-4 hover:underline">
+              {open ? "Show less" : "Read all"}
+            </button>
+          )}
+        </div>
+      )}
       <p className="mt-3 text-sm text-muted">
         {done && d.completedAt ? <>Completed {fmtDate(d.completedAt)}</> : d.targetDate ? <>Hoping for {fmtDate(d.targetDate)}</> : null}
       </p>
       {d.byMe && (
         <div className="-mx-2 mt-4 flex flex-wrap items-center gap-1 border-t border-ink/10 pt-3">
-          {d.status !== "in_progress" && !done && <button disabled={busy} onClick={() => onStatus(d, "in_progress")} className={`${act} text-rose hover:bg-blush`}><Play size={15} aria-hidden />Start</button>}
-          {!done && <button disabled={busy} onClick={() => onStatus(d, "achieved")} className={`${act} text-rose hover:bg-blush`}><Check size={15} aria-hidden />Mark completed</button>}
-          {done && <button disabled={busy} onClick={() => onStatus(d, "in_progress")} className={`${act} text-muted hover:text-ink`}><Undo2 size={15} aria-hidden />Reopen</button>}
+          {d.status !== "in_progress" && !done && <button disabled={busy} onClick={() => onStatus(d, "in_progress")} aria-label={`Start ${d.title}`} className={`${act} text-rose hover:bg-blush`}><Play size={15} aria-hidden />Start</button>}
+          {!done && <button disabled={busy} onClick={() => onStatus(d, "achieved")} aria-label={`Mark ${d.title} completed`} className={`${act} text-rose hover:bg-blush`}><Check size={15} aria-hidden />Mark completed</button>}
+          {done && <button disabled={busy} onClick={() => onStatus(d, "in_progress")} aria-label={`Reopen ${d.title}`} className={`${act} text-muted hover:text-ink`}><Undo2 size={15} aria-hidden />Reopen</button>}
           <button onClick={() => onEdit(d)} aria-label={`Edit ${d.title}`} className={`${act} ml-auto text-muted hover:text-ink`}><Pencil size={15} aria-hidden /><span className="sr-only sm:not-sr-only">Edit</span></button>
           <button onClick={() => onDelete(d)} aria-label={`Delete ${d.title}`} className={`${act} text-muted hover:text-rose`}><Trash2 size={15} aria-hidden /><span className="sr-only sm:not-sr-only">Delete</span></button>
         </div>
@@ -85,8 +109,8 @@ export function DreamsView({ dreams, worldId, meId, partner }: { dreams: Dream[]
         {dreams.length > 0 && <motion.button whileTap={{ scale: 0.97 }} onClick={openNew} aria-label="New dream" className="flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-colors hover:bg-rose"><Plus size={18} aria-hidden /><span className="hidden sm:inline">New dream</span></motion.button>}
       </motion.header>
 
-      <p role="alert" aria-live="polite" className={error ? "flex items-center justify-between gap-3 rounded-2xl bg-blush px-4 py-3 text-sm text-rose" : "sr-only"}>
-        {error && <><span>{error}</span><button onClick={() => setError("")} className="min-h-11 shrink-0 px-2 underline">Dismiss</button></>}
+      <p role="alert" aria-live="polite" className={error && !deleting ? "flex items-center justify-between gap-3 rounded-2xl bg-blush px-4 py-3 text-sm text-rose" : "sr-only"}>
+        {error && !deleting && <><span>{error}</span><button onClick={() => setError("")} className="min-h-11 shrink-0 px-2 underline">Dismiss</button></>}
       </p>
 
       {dreams.length === 0 ? (
