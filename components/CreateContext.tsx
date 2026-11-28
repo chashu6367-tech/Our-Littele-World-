@@ -18,3 +18,6 @@ export const useOpenSongCreate = () => useContext(SongCreateContext);
 /** Opens the new-letter form directly (same sheet system). */
 export const LetterCreateContext = createContext<() => void>(() => {});
 export const useOpenLetterCreate = () => useContext(LetterCreateContext);
+/** Opens the new-milestone form directly (same sheet system). */
+export const MilestoneCreateContext = createContext<() => void>(() => {});
+export const useOpenMilestoneCreate = () => useContext(MilestoneCreateContext);
