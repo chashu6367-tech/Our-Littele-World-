@@ -21,3 +21,6 @@ export const useOpenLetterCreate = () => useContext(LetterCreateContext);
 /** Opens the new-milestone form directly (same sheet system). */
 export const MilestoneCreateContext = createContext<() => void>(() => {});
 export const useOpenMilestoneCreate = () => useContext(MilestoneCreateContext);
+/** Opens the new-journal-entry form directly (same sheet system). */
+export const JournalCreateContext = createContext<() => void>(() => {});
+export const useOpenJournalCreate = () => useContext(JournalCreateContext);
