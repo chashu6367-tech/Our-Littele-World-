@@ -15,3 +15,12 @@ export function genericMessage(e: Err, where = "request"): string {
   dev(where, e);
   return "Something went wrong. Please try again.";
 }
+
+/** For saving settings: never shows database text. 23514 = a database CHECK rejected the value. */
+export function saveMessage(e: Err, where = "save"): string {
+  dev(where, e);
+  const m = (e?.message ?? "").toLowerCase();
+  if (e?.code === "23514") return "That value isn't allowed. Please check it and try again.";
+  if (e?.status === 0 || m.includes("fetch") || m.includes("network")) return "We can't reach the server. Check your connection and try again.";
+  return "We couldn't save that. Please try again.";
+}

@@ -3,7 +3,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "motion/react";
-import { Plus } from "lucide-react";
+import { Plus, Settings } from "lucide-react";
 import { CREATE_OPTIONS, NAV, type NavItem } from "@/lib/nav";
 import { MemoryForm } from "@/features/memories/MemoryForm";
 import { DreamForm } from "@/features/dreams/DreamForm";
@@ -131,7 +131,10 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
         <Sheet open={sheet === "account"} onClose={() => setSheet(null)} title="Your account">
           <p className="mt-4 font-display text-xl">{me}{partner && <> <span className="italic text-rose">&</span> {partner}</>}</p>
           <p className="mt-1 text-sm text-muted">{worldName}</p>
-          <SignOutButton className="mt-4 -ml-4" />
+          <Link href="/world/settings" onClick={() => setSheet(null)} className="-ml-4 mt-4 flex min-h-11 items-center gap-3 rounded-full px-4 text-sm text-muted transition-colors hover:text-ink">
+            <Settings size={18} aria-hidden />Settings
+          </Link>
+          <SignOutButton className="-ml-4" />
         </Sheet>
       </div>
     </MilestoneCreateContext.Provider>

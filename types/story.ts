@@ -13,3 +13,5 @@ export interface StoryEntry {
 }
 export interface StoryData { entries: StoryEntry[]; truncated: boolean }
 export interface Milestone { id: string; title: string; description: string | null; date: string; visibility: Visibility }
+/** A shared milestone still ahead, for the Us page. */
+export interface UpcomingMilestone { id: string; title: string; description: string | null; date: string; byMe: boolean }

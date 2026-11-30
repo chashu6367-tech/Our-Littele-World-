@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
-import type { StoryData, StoryEntry } from "@/types/story";
+import type { StoryData, StoryEntry, UpcomingMilestone } from "@/types/story";
 import type { Visibility } from "@/types/world";
 
 const CAP = 200;
@@ -32,4 +32,19 @@ export async function getStory(meId: string): Promise<StoryData> {
     ...(pl.data ?? []).map((r): StoryEntry => ({ key: `p-${r.id}`, kind: "place", id: r.id, title: r.name, date: r.visit_date, description: null, visibility: r.visibility, byMe: by(r), href: `/world/places/${r.id}` })),
   ];
   return { entries, truncated: [ms, mem, dr, pl].some((q) => (q.data?.length ?? 0) >= CAP) };
+}
+
+/**
+ * Shared milestones from today onward, soonest first, for the Us page. Own and partner rows come through RLS; the explicit
+ * visibility filter keeps this shared page to shared milestones only (own private ones stay on Home and Our Story).
+ * "Today" follows Home's convention (server UTC date).
+ */
+export async function getUpcomingMilestones(meId: string, limit = 5): Promise<UpcomingMilestone[]> {
+  const today = new Date().toISOString().slice(0, 10);
+  const { data, error } = await (await createClient()).from("milestones").select("id, title, description, milestone_date, created_by")
+    .eq("visibility", "shared").gte("milestone_date", today)
+    .order("milestone_date", { ascending: true }).order("created_at", { ascending: true }).limit(limit)
+    .returns<{ id: string; title: string; description: string | null; milestone_date: string; created_by: string }[]>();
+  if (error) throw new Error("Upcoming milestones could not be loaded"); // -> friendly retryable error page
+  return (data ?? []).map((r) => ({ id: r.id, title: r.title, description: r.description, date: r.milestone_date, byMe: r.created_by === meId }));
 }
