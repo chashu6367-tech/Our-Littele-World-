@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { Lock, Mail, Plus } from "lucide-react";
 import { useOpenLetterCreate } from "@/components/CreateContext";
 import { fmtWritten } from "@/lib/format";
+import { LettersTabs } from "./LettersTabs";
 import type { LetterSummary } from "@/types/letters";
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
@@ -36,6 +37,7 @@ export function LettersView({ letters, partner }: { letters: LetterSummary[]; pa
         </div>
         {letters.length > 0 && <motion.button whileTap={{ scale: 0.97 }} onClick={openNew} aria-label="New letter" className="flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-colors hover:bg-rose"><Plus size={18} aria-hidden /><span className="hidden sm:inline">New letter</span></motion.button>}
       </motion.header>
+      <div><LettersTabs current="digital" /></div>
 
       {letters.length === 0 ? (
         <motion.section variants={rise} aria-labelledby="empty" className="surface mx-auto max-w-lg px-8 py-14 text-center">
