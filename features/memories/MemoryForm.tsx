@@ -4,7 +4,8 @@ import { motion } from "motion/react";
 import { ImagePlus, Lock, Users, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { genericMessage } from "@/lib/auth/messages";
-import { ACCEPT, MAX_FILES_PER_MEMORY, MEDIA_BUCKET, mediaInfo, mediaPath, validateFile } from "@/lib/memories/media";
+import { ACCEPT, MAX_FILES_PER_MEMORY, MEDIA_BUCKET, mediaInfo, mediaPath, mediaThumbPath, validateFile } from "@/lib/memories/media";
+import { createWebpThumbnail } from "@/lib/media/thumbnail";
 import type { Visibility } from "@/types/world";
 import type { MemoryDetail } from "@/types/memories";
 
@@ -58,7 +59,7 @@ export function MemoryForm({ worldId, meId, memory, onDone, onCancel }: {
       if (err || !data?.length) { setError(genericMessage(err, "memory-update")); setBusy(false); return; }
       for (const m of (memory?.media ?? []).filter((x) => removed.includes(x.id))) {
         const { error: rErr } = await supabase.from("memory_media").update({ deleted_at: new Date().toISOString() }).eq("id", m.id);
-        if (!rErr) await supabase.storage.from(MEDIA_BUCKET).remove([m.path]);
+        if (!rErr) await supabase.storage.from(MEDIA_BUCKET).remove(m.thumbPath ? [m.path, m.thumbPath] : [m.path]);
       }
     } else {
       const { data, error: err } = await supabase.from("memories").insert({ world_id: worldId, created_by: meId, ...values }).select("id").single();
@@ -70,11 +71,20 @@ export function MemoryForm({ worldId, meId, memory, onDone, onCancel }: {
       const path = mediaPath(worldId, id, f.type);
       const up = await supabase.storage.from(MEDIA_BUCKET).upload(path, f, { contentType: f.type, upsert: false });
       if (up.error) { genericMessage(up.error, "media-upload"); failed.push(f.name); continue; }
+      let thumbPath: string | null = null;
+      if (mediaInfo(f.type).kind === "image") {
+        const thumbBlob = await createWebpThumbnail(f);
+        if (thumbBlob) {
+          const candidate = mediaThumbPath(worldId, id);
+          const thumbUp = await supabase.storage.from(MEDIA_BUCKET).upload(candidate, thumbBlob, { contentType: "image/webp", upsert: false });
+          if (!thumbUp.error) thumbPath = candidate;
+        }
+      }
       const { error: dbErr } = await supabase.from("memory_media").insert({
-        memory_id: id, world_id: worldId, storage_path: path, media_type: mediaInfo(f.type).kind,
+        memory_id: id, world_id: worldId, storage_path: path, thumb_path: thumbPath, media_type: mediaInfo(f.type).kind,
         file_name: f.name.slice(0, 200), file_size: f.size, mime_type: f.type, uploaded_by: meId,
       });
-      if (dbErr) { genericMessage(dbErr, "media-record"); await supabase.storage.from(MEDIA_BUCKET).remove([path]); failed.push(f.name); }
+      if (dbErr) { genericMessage(dbErr, "media-record"); await supabase.storage.from(MEDIA_BUCKET).remove(thumbPath ? [path, thumbPath] : [path]); failed.push(f.name); }
     }
     if (failed.length) { setPartial({ id, failed }); setBusy(false); return; }
     onDone(id);

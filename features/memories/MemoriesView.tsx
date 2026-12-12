@@ -12,7 +12,7 @@ const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
 function Card({ m, partner, feature }: { m: MemorySummary; partner: string; feature: boolean }) {
   return (
     <motion.li variants={rise} className={feature ? "sm:col-span-2" : ""}>
-      <Link href={`/world/memories/${m.id}`} className="group block">
+      <Link href={`/world/memories/${m.id}`} prefetch={false} className="group block">
         <div className={`relative overflow-hidden rounded-[1.5rem] bg-cream shadow-soft ${feature ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]"}`}>
           {m.cover ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.cover} alt="" loading={feature ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
             : <span className="grid size-full place-items-center bg-gradient-to-br from-blush to-cream text-rose/60">{m.mediaCount ? <Film size={32} aria-hidden /> : <Camera size={32} aria-hidden />}</span>}

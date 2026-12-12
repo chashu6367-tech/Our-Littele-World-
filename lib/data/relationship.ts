@@ -1,3 +1,4 @@
+import { cache } from "react";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import type { RelationshipData } from "@/types/world";
@@ -6,11 +7,11 @@ type ProfileRow = { id: string; display_name: string };
 type WorldRow = { id: string; name: string; relationship_start_date: string | null; partner_one_id: string; partner_two_id: string };
 
 /**
- * Strict loader for Us and Settings. A failed query is an ERROR (friendly retryable error page), never "missing":
+ * Strict loader for Us and Settings. Cached per server request. A failed query is an ERROR (friendly retryable error page), never "missing":
  * only a successful query that returns no row means the world or profile is genuinely absent.
  * Everything is read under the caller's RLS; the email returned is the signed-in user's own.
  */
-export async function getRelationship(): Promise<RelationshipData> {
+export const getRelationship = cache(async (): Promise<RelationshipData> => {
   const supabase = await createClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect("/login");
@@ -27,4 +28,4 @@ export async function getRelationship(): Promise<RelationshipData> {
     partners: [part(world.partner_one_id), part(world.partner_two_id)],
     world: { id: world.id, name: world.name, relationshipStartDate: world.relationship_start_date },
   };
-}
+});

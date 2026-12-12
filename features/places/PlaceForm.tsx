@@ -4,7 +4,8 @@ import { motion } from "motion/react";
 import { Compass, ImagePlus, Lock, MapPin, Users, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { genericMessage } from "@/lib/auth/messages";
-import { COVER_ACCEPT, PLACE_BUCKET, coverPath, validateCover } from "@/lib/places/media";
+import { COVER_ACCEPT, PLACE_BUCKET, coverPath, coverThumbPath, validateCover } from "@/lib/places/media";
+import { createWebpThumbnail } from "@/lib/media/thumbnail";
 import type { Visibility } from "@/types/world";
 import type { PlaceDetail } from "@/types/places";
 
@@ -63,19 +64,29 @@ export function PlaceForm({ worldId, meId, place, onDone, onCancel }: {
       id = data.id;
     }
     const oldPath = place?.coverPath ?? null;
+    const oldThumbPath = place?.coverThumbPath ?? null;
     if (file && id) {
       const path = coverPath(worldId, id, file.type);
       const up = await supabase.storage.from(PLACE_BUCKET).upload(path, file, { contentType: file.type, upsert: false });
-      const link = up.error ? null : await supabase.from("places").update({ cover_path: path }).eq("id", id);
+      let thumbPath: string | null = null;
+      if (!up.error) {
+        const thumbBlob = await createWebpThumbnail(file);
+        if (thumbBlob) {
+          const candidate = coverThumbPath(worldId, id);
+          const thumbUp = await supabase.storage.from(PLACE_BUCKET).upload(candidate, thumbBlob, { contentType: "image/webp", upsert: false });
+          if (!thumbUp.error) thumbPath = candidate;
+        }
+      }
+      const link = up.error ? null : await supabase.from("places").update({ cover_path: path, cover_thumb_path: thumbPath }).eq("id", id);
       if (up.error || link?.error) {
         genericMessage(up.error ?? link?.error, "place-cover");
-        if (!up.error) await supabase.storage.from(PLACE_BUCKET).remove([path]);
+        if (!up.error) await supabase.storage.from(PLACE_BUCKET).remove(thumbPath ? [path, thumbPath] : [path]);
         setPartial(id); setBusy(false); return;
       }
-      if (oldPath) await supabase.storage.from(PLACE_BUCKET).remove([oldPath]);
+      if (oldPath) await supabase.storage.from(PLACE_BUCKET).remove(oldThumbPath ? [oldPath, oldThumbPath] : [oldPath]);
     } else if (removeCover && oldPath && id) {
-      const r = await supabase.from("places").update({ cover_path: null }).eq("id", id);
-      if (!r.error) await supabase.storage.from(PLACE_BUCKET).remove([oldPath]);
+      const r = await supabase.from("places").update({ cover_path: null, cover_thumb_path: null }).eq("id", id);
+      if (!r.error) await supabase.storage.from(PLACE_BUCKET).remove(oldThumbPath ? [oldPath, oldThumbPath] : [oldPath]);
     }
     onDone(id!);
   }

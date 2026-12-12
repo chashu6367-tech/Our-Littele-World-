@@ -3,7 +3,7 @@ import { HANDWRITTEN_BUCKET, SIGNED_URL_SECONDS } from "@/lib/handwritten/media"
 import type { MemoryMediaItem } from "@/types/memories";
 import type { HandwrittenLetterItem, HandwrittenPhoto } from "@/types/handwritten";
 
-type PhotoRow = { id: string; storage_path: string; file_name: string };
+type PhotoRow = { id: string; storage_path: string; thumb_path: string | null; file_name: string };
 type LetterRow = {
   id: string;
   title: string | null;
@@ -22,7 +22,7 @@ type TrashedRow = {
   deleted_at: string;
   handwritten_letter_photos: { id: string }[];
 };
-const toPhoto = (p: PhotoRow): HandwrittenPhoto => ({ id: p.id, path: p.storage_path, fileName: p.file_name });
+const toPhoto = (p: PhotoRow): HandwrittenPhoto => ({ id: p.id, path: p.storage_path, thumbPath: p.thumb_path, fileName: p.file_name });
 
 /**
  * Loads live handwritten letters (newest first, up to 100) with their cover URLs.
@@ -30,7 +30,7 @@ const toPhoto = (p: PhotoRow): HandwrittenPhoto => ({ id: p.id, path: p.storage_
  */
 export async function getHandwrittenLetters(supabase: SupabaseClient, meId: string): Promise<HandwrittenLetterItem[]> {
   const { data, error } = await supabase.from("handwritten_letters")
-    .select("id, title, description, created_by, created_at, deleted_at, handwritten_letter_photos!inner(id, storage_path, file_name)")
+    .select("id, title, description, created_by, created_at, deleted_at, handwritten_letter_photos!inner(id, storage_path, thumb_path, file_name)")
     .is("deleted_at", null).is("handwritten_letter_photos.deleted_at", null)
     .order("created_at", { ascending: false }).order("id", { ascending: false })
     .order("created_at", { referencedTable: "handwritten_letter_photos", ascending: true })
@@ -38,11 +38,12 @@ export async function getHandwrittenLetters(supabase: SupabaseClient, meId: stri
     .limit(100).returns<LetterRow[]>();
   if (error) throw new Error("Handwritten letters could not be loaded"); // -> friendly retryable error page
   const rows = data ?? [];
-  const covers = await signPaths(supabase, rows.map((r) => r.handwritten_letter_photos[0]?.storage_path).filter((p): p is string => !!p));
+  const coverPath = (r: LetterRow) => r.handwritten_letter_photos[0]?.thumb_path ?? r.handwritten_letter_photos[0]?.storage_path ?? "";
+  const covers = await signPaths(supabase, rows.map(coverPath).filter((p) => !!p));
   return rows.map((r) => ({
     id: r.id, title: r.title, description: r.description, createdAt: r.created_at, deletedAt: r.deleted_at, byMe: r.created_by === meId,
     photoCount: r.handwritten_letter_photos.length,
-    coverUrl: covers.get(r.handwritten_letter_photos[0]?.storage_path ?? "") ?? null,
+    coverUrl: covers.get(coverPath(r)) ?? null,
   }));
 }
 
@@ -100,7 +101,7 @@ async function signPaths(supabase: SupabaseClient, paths: string[]) {
 
 /** Fresh list of one letter's live photos (a partner may have added pages since the list was loaded). */
 export async function fetchLetterPhotos(supabase: SupabaseClient, letterId: string): Promise<HandwrittenPhoto[]> {
-  const { data, error } = await supabase.from("handwritten_letter_photos").select("id, storage_path, file_name")
+  const { data, error } = await supabase.from("handwritten_letter_photos").select("id, storage_path, thumb_path, file_name")
     .eq("handwritten_letter_id", letterId).is("deleted_at", null)
     .order("created_at", { ascending: true }).order("id", { ascending: true }).returns<PhotoRow[]>();
   if (error) throw new Error("Photos could not be loaded");
@@ -109,6 +110,12 @@ export async function fetchLetterPhotos(supabase: SupabaseClient, letterId: stri
 
 /** Signs on demand (when a letter is opened). Shaped like Memories' media items so the existing MediaGallery can display them unchanged. */
 export async function signPhotos(supabase: SupabaseClient, photos: HandwrittenPhoto[]): Promise<MemoryMediaItem[]> {
-  const urls = await signPaths(supabase, photos.map((p) => p.path));
-  return photos.flatMap((p) => { const url = urls.get(p.path); return url ? [{ id: p.id, kind: "image" as const, url, path: p.path, fileName: p.fileName }] : []; });
+  const paths = photos.flatMap((p) => (p.thumbPath ? [p.path, p.thumbPath] : [p.path]));
+  const urls = await signPaths(supabase, paths);
+  return photos.flatMap((p) => {
+    const url = urls.get(p.path);
+    if (!url) return [];
+    const thumbUrl = (p.thumbPath && urls.get(p.thumbPath)) || url;
+    return [{ id: p.id, kind: "image" as const, url, thumbUrl, path: p.path, thumbPath: p.thumbPath, fileName: p.fileName }];
+  });
 }

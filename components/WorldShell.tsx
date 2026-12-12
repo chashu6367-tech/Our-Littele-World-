@@ -1,21 +1,31 @@
 "use client";
 import Link from "next/link";
+import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Plus, Settings } from "lucide-react";
 import { CREATE_OPTIONS, NAV, type NavItem } from "@/lib/nav";
-import { MemoryForm } from "@/features/memories/MemoryForm";
-import { DreamForm } from "@/features/dreams/DreamForm";
-import { PlaceForm } from "@/features/places/PlaceForm";
-import { SongForm } from "@/features/music/SongForm";
-import { LetterForm } from "@/features/letters/LetterForm";
-import { JournalEntryForm } from "@/features/journal/JournalEntryForm";
-import { MilestoneForm } from "@/features/story/MilestoneForm";
-import { SurpriseForm } from "@/features/surprises/SurpriseForm";
 import { CreateContext, DreamCreateContext, JournalCreateContext, LetterCreateContext, MemoryCreateContext, MilestoneCreateContext, PlaceCreateContext, SongCreateContext, SurpriseCreateContext } from "./CreateContext";
 import { Sheet } from "./Sheet";
 import { SignOutButton } from "./SignOutButton";
+
+const FormLoading = () => (
+  <div role="status" aria-label="Loading form" className="mt-5 space-y-4">
+    <div className="h-12 animate-pulse rounded-2xl bg-cream" />
+    <div className="h-28 animate-pulse rounded-2xl bg-cream" />
+    <div className="h-12 w-32 animate-pulse rounded-full bg-cream" />
+  </div>
+);
+
+const MemoryForm = dynamic(() => import("@/features/memories/MemoryForm").then((m) => m.MemoryForm), { ssr: false, loading: FormLoading });
+const DreamForm = dynamic(() => import("@/features/dreams/DreamForm").then((m) => m.DreamForm), { ssr: false, loading: FormLoading });
+const PlaceForm = dynamic(() => import("@/features/places/PlaceForm").then((m) => m.PlaceForm), { ssr: false, loading: FormLoading });
+const SongForm = dynamic(() => import("@/features/music/SongForm").then((m) => m.SongForm), { ssr: false, loading: FormLoading });
+const LetterForm = dynamic(() => import("@/features/letters/LetterForm").then((m) => m.LetterForm), { ssr: false, loading: FormLoading });
+const JournalEntryForm = dynamic(() => import("@/features/journal/JournalEntryForm").then((m) => m.JournalEntryForm), { ssr: false, loading: FormLoading });
+const MilestoneForm = dynamic(() => import("@/features/story/MilestoneForm").then((m) => m.MilestoneForm), { ssr: false, loading: FormLoading });
+const SurpriseForm = dynamic(() => import("@/features/surprises/SurpriseForm").then((m) => m.SurpriseForm), { ssr: false, loading: FormLoading });
 
 const spring = { type: "spring", stiffness: 380, damping: 34 } as const;
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.045 } } };
@@ -24,7 +34,7 @@ const bySlug = (s: string) => NAV.find((n) => n.slug === s)!;
 
 function RailLink({ n, active }: { n: NavItem; active: boolean }) {
   return (
-    <Link href={`/world/${n.slug}`} aria-current={active ? "page" : undefined}
+    <Link href={`/world/${n.slug}`} prefetch={false} aria-current={active ? "page" : undefined}
       className={`group relative flex min-h-11 items-center gap-3 rounded-full px-4 text-sm transition-colors ${active ? "text-rose" : "text-muted hover:text-ink"}`}>
       {active && <motion.span layoutId="rail-active" transition={spring} className="absolute inset-0 rounded-full bg-blush" />}
       <n.icon size={18} aria-hidden className="relative transition-transform duration-300 group-hover:translate-x-0.5" />
@@ -36,7 +46,7 @@ function RailLink({ n, active }: { n: NavItem; active: boolean }) {
 
 function BarLink({ n, active, label }: { n: NavItem; active: boolean; label: string }) {
   return (
-    <Link href={`/world/${n.slug}`} aria-current={active ? "page" : undefined}
+    <Link href={`/world/${n.slug}`} prefetch={false} aria-current={active ? "page" : undefined}
       className={`relative flex min-h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[0.65rem] transition-colors ${active ? "text-rose" : "text-muted"}`}>
       <n.icon size={20} aria-hidden />{label}
       {active && <motion.span layoutId="bar-dot" transition={spring} aria-hidden className="absolute bottom-0 size-1 rounded-full bg-rose" />}

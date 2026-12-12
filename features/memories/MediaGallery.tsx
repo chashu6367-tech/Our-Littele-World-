@@ -39,7 +39,7 @@ export function MediaGallery({ media, title }: { media: MemoryMediaItem[]; title
   if (!media.length) return null;
   const tile = (m: MemoryMediaItem, i: number, cls: string) => (
     <button key={m.id} onClick={() => setOpen(i)} aria-label={`Open ${m.kind} ${i + 1} of ${media.length}`} className={`group relative overflow-hidden bg-cream ${cls}`}>
-      {m.kind === "image" ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.url} alt={i === 0 ? title : ""} loading={i === 0 ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+      {m.kind === "image" ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.thumbUrl ?? m.url} alt={i === 0 ? title : ""} loading={i === 0 ? "eager" : "lazy"} decoding="async" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
         : <span className="grid size-full place-items-center bg-ink/80 text-paper"><Play size={28} aria-hidden /></span>}
     </button>
   );

@@ -4,7 +4,8 @@ import { motion, useReducedMotion } from "motion/react";
 import { ImagePlus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { genericMessage } from "@/lib/auth/messages";
-import { HANDWRITTEN_ACCEPT, HANDWRITTEN_BUCKET, handwrittenPath, validateHandwrittenFile } from "@/lib/handwritten/media";
+import { HANDWRITTEN_ACCEPT, HANDWRITTEN_BUCKET, handwrittenPath, handwrittenThumbPath, validateHandwrittenFile } from "@/lib/handwritten/media";
+import { createWebpThumbnail } from "@/lib/media/thumbnail";
 import { updateHandwrittenLetter } from "@/lib/data/handwritten";
 import type { HandwrittenLetterItem } from "@/types/handwritten";
 
@@ -36,8 +37,15 @@ export async function uploadHandwrittenPhotos(supabase: Supabase, o: { worldId: 
         const path = handwrittenPath(o.worldId, o.letterId, f.type);
         const up = await supabase.storage.from(HANDWRITTEN_BUCKET).upload(path, f, { contentType: f.type, upsert: false });
         if (up.error) { genericMessage(up.error, "handwritten-upload"); failed.push(f.name); continue; }
+        let thumbPath: string | null = null;
+        const thumbBlob = await createWebpThumbnail(f);
+        if (thumbBlob) {
+          const candidate = handwrittenThumbPath(o.worldId, o.letterId);
+          const thumbUp = await supabase.storage.from(HANDWRITTEN_BUCKET).upload(candidate, thumbBlob, { contentType: "image/webp", upsert: false });
+          if (!thumbUp.error) thumbPath = candidate;
+        }
         const { error } = await supabase.from("handwritten_letter_photos").insert({
-          handwritten_letter_id: o.letterId, world_id: o.worldId, storage_path: path,
+          handwritten_letter_id: o.letterId, world_id: o.worldId, storage_path: path, thumb_path: thumbPath,
           file_name: f.name.slice(0, 200) || "photo", file_size: f.size, mime_type: f.type, uploaded_by: o.meId,
         });
         if (error) { genericMessage(error, "handwritten-record"); failed.push(f.name); continue; }

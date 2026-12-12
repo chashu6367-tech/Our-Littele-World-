@@ -1,5 +1,5 @@
 /** Handwritten letters are always shared between the two partners: there is no visibility field. */
-export interface HandwrittenPhoto { id: string; path: string; fileName: string }
+export interface HandwrittenPhoto { id: string; path: string; thumbPath?: string | null; fileName: string }
 export interface HandwrittenLetterItem {
   id: string;
   title: string | null;

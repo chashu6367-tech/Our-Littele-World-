@@ -19,3 +19,5 @@ export function validateHandwrittenFile(f: File): string | null {
 }
 export const handwrittenPath = (worldId: string, letterId: string, mime: string) =>
   `${worldId}/${letterId}/${crypto.randomUUID()}.${mediaInfo(mime).ext}`;
+export const handwrittenThumbPath = (worldId: string, letterId: string) =>
+  `${worldId}/${letterId}/thumb-${crypto.randomUUID()}.webp`;

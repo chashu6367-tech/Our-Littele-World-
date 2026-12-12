@@ -10,3 +10,4 @@ export function validateCover(f: File): string | null {
   return null;
 }
 export const coverPath = (worldId: string, placeId: string, mime: string) => `${worldId}/${placeId}/${crypto.randomUUID()}.${EXT[mime]}`;
+export const coverThumbPath = (worldId: string, placeId: string) => `${worldId}/${placeId}/thumb-${crypto.randomUUID()}.webp`;

@@ -20,3 +20,5 @@ export function validateFile(f: File): string | null {
 }
 export const mediaPath = (worldId: string, memoryId: string, mime: string) =>
   `${worldId}/${memoryId}/${crypto.randomUUID()}.${TYPES[mime].ext}`;
+export const mediaThumbPath = (worldId: string, memoryId: string) =>
+  `${worldId}/${memoryId}/thumb-${crypto.randomUUID()}.webp`;
