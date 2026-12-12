@@ -12,7 +12,8 @@ import { SongForm } from "@/features/music/SongForm";
 import { LetterForm } from "@/features/letters/LetterForm";
 import { JournalEntryForm } from "@/features/journal/JournalEntryForm";
 import { MilestoneForm } from "@/features/story/MilestoneForm";
-import { CreateContext, DreamCreateContext, JournalCreateContext, LetterCreateContext, MemoryCreateContext, MilestoneCreateContext, PlaceCreateContext, SongCreateContext } from "./CreateContext";
+import { SurpriseForm } from "@/features/surprises/SurpriseForm";
+import { CreateContext, DreamCreateContext, JournalCreateContext, LetterCreateContext, MemoryCreateContext, MilestoneCreateContext, PlaceCreateContext, SongCreateContext, SurpriseCreateContext } from "./CreateContext";
 import { Sheet } from "./Sheet";
 import { SignOutButton } from "./SignOutButton";
 
@@ -46,7 +47,7 @@ function BarLink({ n, active, label }: { n: NavItem; active: boolean; label: str
 export function WorldShell({ me, meId, worldId, partner, worldName, children }: { me: string; meId: string; worldId: string; partner: string | null; worldName: string; children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const [sheet, setSheet] = useState<null | "create" | "memory" | "dream" | "place" | "song" | "letter" | "journal" | "milestone" | "account">(null);
+  const [sheet, setSheet] = useState<null | "create" | "memory" | "dream" | "place" | "song" | "letter" | "journal" | "milestone" | "surprise" | "account">(null);
   const [note, setNote] = useState("");
   const isActive = (slug: string) => path === `/world/${slug}` || path.startsWith(`/world/${slug}/`);
   const openCreate = () => setSheet("create");
@@ -57,6 +58,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
   const openLetter = () => setSheet("letter");
   const openJournal = () => setSheet("journal");
   const openMilestone = () => setSheet("milestone");
+  const openSurprise = () => setSheet("surprise");
   const closeCreate = () => { setSheet(null); setNote(""); };
   const initial = me.trim().charAt(0).toUpperCase() || "•";   // no avatar images yet: initials only
   return (
@@ -68,6 +70,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
     <LetterCreateContext.Provider value={openLetter}>
     <JournalCreateContext.Provider value={openJournal}>
     <MilestoneCreateContext.Provider value={openMilestone}>
+    <SurpriseCreateContext.Provider value={openSurprise}>
       <div className="mx-auto flex min-h-dvh max-w-6xl">
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-5 py-9 md:flex">
           <Link href="/world/home" className="px-4 font-display text-xl leading-tight">Our Little World <span aria-hidden>❤️</span></Link>
@@ -97,7 +100,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
           <motion.ul variants={stagger} initial="hidden" animate="show" className="mt-5 grid gap-1 sm:grid-cols-2">
             {CREATE_OPTIONS.map((o) => (
               <motion.li key={o.label} variants={rise}>
-                <motion.button whileTap={{ scale: 0.98 }} onClick={() => (o.label === "Memory" ? openMemory() : o.label === "Dream" ? openDream() : o.label === "Place" ? openPlace() : o.label === "Song" ? openSong() : o.label === "Letter" ? openLetter() : o.label === "Journal" ? openJournal() : o.label === "Milestone" ? openMilestone() : setNote(`Adding a ${o.label.toLowerCase()} isn't ready yet — it's coming soon.`))}
+                <motion.button whileTap={{ scale: 0.98 }} onClick={() => (o.label === "Memory" ? openMemory() : o.label === "Dream" ? openDream() : o.label === "Place" ? openPlace() : o.label === "Song" ? openSong() : o.label === "Letter" ? openLetter() : o.label === "Journal" ? openJournal() : o.label === "Milestone" ? openMilestone() : o.label === "Surprise" ? openSurprise() : setNote(`Adding a ${o.label.toLowerCase()} isn't ready yet — it's coming soon.`))}
                   className="flex min-h-16 w-full items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-white">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blush text-rose"><o.icon size={20} aria-hidden /></span>
                   <span><span className="block font-medium">{o.label}</span><span className="block text-sm text-muted">{o.blurb}</span></span>
@@ -128,6 +131,9 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
         <Sheet open={sheet === "milestone"} onClose={() => setSheet(null)} title="New milestone">
           <MilestoneForm worldId={worldId} meId={meId} onCancel={() => setSheet(null)} onDone={() => { setSheet(null); router.push("/world/story"); router.refresh(); }} />
         </Sheet>
+        <Sheet open={sheet === "surprise"} onClose={() => setSheet(null)} title="New surprise">
+          <SurpriseForm worldId={worldId} meId={meId} onCancel={() => setSheet(null)} onDone={() => { setSheet(null); router.push("/world/surprises"); router.refresh(); }} />
+        </Sheet>
         <Sheet open={sheet === "account"} onClose={() => setSheet(null)} title="Your account">
           <p className="mt-4 font-display text-xl">{me}{partner && <> <span className="italic text-rose">&</span> {partner}</>}</p>
           <p className="mt-1 text-sm text-muted">{worldName}</p>
@@ -137,6 +143,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
           <SignOutButton className="-ml-4" />
         </Sheet>
       </div>
+    </SurpriseCreateContext.Provider>
     </MilestoneCreateContext.Provider>
     </JournalCreateContext.Provider>
     </LetterCreateContext.Provider>

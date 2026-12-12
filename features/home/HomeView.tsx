@@ -4,6 +4,7 @@ import { motion } from "motion/react";
 import { Lock, Plus } from "lucide-react";
 import { useOpenCreate } from "@/components/CreateContext";
 import { NAV } from "@/lib/nav";
+import { BirthdayEntranceCard } from "@/features/birthday/BirthdayEntranceCard";
 import type { HomePreview, PreviewItem, WorldContext } from "@/types/world";
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.1 } } };
@@ -58,6 +59,8 @@ export function HomeView({ ctx, preview }: { ctx: WorldContext; preview: HomePre
           <p className="mt-3 text-paper/80">{since ? `Together since ${since}` : "Your relationship date isn't set yet."}</p>
         </div>
       </motion.article>
+
+      <BirthdayEntranceCard />
 
       {preview.isEmpty ? (
         <motion.section variants={rise} aria-labelledby="begin" className="surface mx-auto max-w-lg px-8 py-12 text-center">

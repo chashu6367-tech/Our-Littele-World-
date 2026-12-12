@@ -24,3 +24,6 @@ export const useOpenMilestoneCreate = () => useContext(MilestoneCreateContext);
 /** Opens the new-journal-entry form directly (same sheet system). */
 export const JournalCreateContext = createContext<() => void>(() => {});
 export const useOpenJournalCreate = () => useContext(JournalCreateContext);
+/** Opens the new-surprise form directly (same sheet system). */
+export const SurpriseCreateContext = createContext<() => void>(() => {});
+export const useOpenSurpriseCreate = () => useContext(SurpriseCreateContext);
