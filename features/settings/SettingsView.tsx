@@ -2,6 +2,7 @@
 import { motion } from "motion/react";
 import { SignOutButton } from "@/components/SignOutButton";
 import { InstallSettingsCard } from "@/components/InstallPrompt";
+import { AppLockSection } from "./AppLockSection";
 import { ProfileForm } from "./ProfileForm";
 import { WorldForm } from "./WorldForm";
 import type { RelationshipData } from "@/types/world";
@@ -42,6 +43,7 @@ export function SettingsView({ data }: { data: RelationshipData }) {
         <h2 id="set-session" className="mt-2 font-display text-2xl">Session</h2>
         <p className="mt-2 text-muted">Signing out ends your session. Your world stays exactly as you left it.</p>
         <SignOutButton className="mt-4 -ml-4" />
+        <AppLockSection userId={data.me.id} />
         <InstallSettingsCard />
       </motion.section>
     </motion.div>

@@ -10,6 +10,7 @@ export function SignOutButton({ className = "" }: { className?: string }) {
     if (busy) return;
     setBusy(true); setError("");
     try {
+      await fetch("/api/app-lock/lock", { method: "POST" }).catch(() => {});
       // On failure supabase-js keeps the local session and returns the error: we must not pretend the user is signed out.
       const { error: err } = await createClient().auth.signOut();
       if (err) throw err;

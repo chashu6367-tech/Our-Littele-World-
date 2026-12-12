@@ -10,6 +10,7 @@ import { CreateContext, DreamCreateContext, JournalCreateContext, LetterCreateCo
 import { Sheet } from "./Sheet";
 import { SignOutButton } from "./SignOutButton";
 import { InstallBanner } from "./InstallPrompt";
+import { AppLockWatcher } from "@/features/lock/AppLockWatcher";
 
 const FormLoading = () => (
   <div role="status" aria-label="Loading form" className="mt-5 space-y-4">
@@ -82,6 +83,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
     <JournalCreateContext.Provider value={openJournal}>
     <MilestoneCreateContext.Provider value={openMilestone}>
     <SurpriseCreateContext.Provider value={openSurprise}>
+      <AppLockWatcher userId={meId} />
       <div className="mx-auto flex min-h-dvh max-w-6xl">
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-5 py-9 md:flex">
           <Link href="/world/home" className="px-4 font-display text-xl leading-tight">Our Little World <span aria-hidden>❤️</span></Link>
