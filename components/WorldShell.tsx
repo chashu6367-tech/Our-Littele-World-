@@ -9,6 +9,7 @@ import { CREATE_OPTIONS, NAV, type NavItem } from "@/lib/nav";
 import { CreateContext, DreamCreateContext, JournalCreateContext, LetterCreateContext, MemoryCreateContext, MilestoneCreateContext, PlaceCreateContext, SongCreateContext, SurpriseCreateContext } from "./CreateContext";
 import { Sheet } from "./Sheet";
 import { SignOutButton } from "./SignOutButton";
+import { InstallBanner } from "./InstallPrompt";
 
 const FormLoading = () => (
   <div role="status" aria-label="Loading form" className="mt-5 space-y-4">
@@ -95,6 +96,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
             <span className="font-display text-lg">Our Little World <span aria-hidden>❤️</span></span>
             <button onClick={() => setSheet("account")} aria-label="Account" className="grid size-11 place-items-center rounded-full bg-blush font-medium text-rose">{initial}</button>
           </header>
+          <InstallBanner />
           {children}
         </main>
 

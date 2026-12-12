@@ -6,7 +6,19 @@ import "./globals.css";
 const fraunces = Fraunces({ subsets: ["latin"], variable: "--font-fraunces" });
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 
-export const metadata: Metadata = { title: "Our Little World ❤️", description: "Two people. One little world.", robots: { index: false, follow: false } };
+export const metadata: Metadata = {
+  title: "Our Little World ❤️",
+  description: "Two people. One little world.",
+  robots: { index: false, follow: false },
+  appleWebApp: { capable: true, statusBarStyle: "default", title: "Our World" },
+  icons: {
+    icon: [
+      { url: "/icons/icon-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/icon-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    apple: "/icons/apple-touch-icon.png",
+  },
+};
 export const viewport: Viewport = { themeColor: "#faf6f0", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

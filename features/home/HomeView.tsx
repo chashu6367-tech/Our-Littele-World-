@@ -49,14 +49,13 @@ export function HomeView({ ctx, preview }: { ctx: WorldContext; preview: HomePre
         <p className="mt-3 text-lg text-muted">Your little world is waiting.</p>
       </motion.header>
 
-      <motion.article variants={rise} className="relative isolate min-h-60 overflow-hidden rounded-[2rem] p-8 text-paper shadow-soft sm:min-h-72 sm:p-10"
-        style={{ background: "linear-gradient(160deg,#3b2a31,#6b3a47 60%,#8f4a58)" }}>
-        <div aria-hidden className="absolute -right-16 -top-20 -z-10 size-80 rounded-full bg-gold/40 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-24 left-1/3 -z-10 size-72 rounded-full bg-rose/50 blur-3xl" />
-        <div aria-hidden className="absolute right-8 top-8 -z-10 h-40 w-28 rounded-t-full border border-paper/20 sm:h-56 sm:w-40" />
+      <motion.article variants={rise} className="relative isolate min-h-60 overflow-hidden rounded-[2rem] border border-rose/15 bg-blush p-8 text-ink shadow-soft sm:min-h-72 sm:p-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/palace-card.jpg" alt="" aria-hidden decoding="async" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-right" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(100deg, rgba(243,225,220,0.92) 0%, rgba(234,208,203,0.74) 44%, rgba(234,208,203,0.1) 100%)" }} />
         <div className="flex min-h-44 flex-col justify-end sm:min-h-56">
-          <h2 className="font-display text-3xl leading-snug sm:text-4xl">{viewer}{ctx.partner && <> <span className="italic">&</span> {ctx.partner.displayName}</>}</h2>
-          <p className="mt-3 text-paper/80">{since ? `Together since ${since}` : "Your relationship date isn't set yet."}</p>
+          <h2 className="font-display text-3xl leading-snug sm:text-4xl">{viewer}{ctx.partner && <> <span className="italic text-rose">&</span> {ctx.partner.displayName}</>}</h2>
+          <p className="mt-3 text-ink/80">{since ? `Together since ${since}` : "Your relationship date isn't set yet."}</p>
         </div>
       </motion.article>
 
