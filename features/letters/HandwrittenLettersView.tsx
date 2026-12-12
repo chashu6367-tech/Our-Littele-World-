@@ -2,16 +2,16 @@
 import { useCallback, useRef, useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
-import { ImagePlus, Images, PenLine, Plus } from "lucide-react";
+import { ImagePlus, Images, PenLine, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { Sheet } from "@/components/Sheet";
 import { createClient } from "@/lib/supabase/client";
 import { genericMessage } from "@/lib/auth/messages";
-import { fetchLetterPhotos, signPhotos } from "@/lib/data/handwritten";
+import { fetchLetterPhotos, restoreHandwrittenLetter, signPhotos, softDeleteHandwrittenLetter } from "@/lib/data/handwritten";
 import { HANDWRITTEN_ACCEPT } from "@/lib/handwritten/media";
 import { fmtWritten } from "@/lib/format";
 import { MediaGallery } from "@/features/memories/MediaGallery"; // reused unchanged: it only needs { id, kind, url, path, fileName } items
 import { LettersTabs } from "./LettersTabs";
-import { HandwrittenUploadForm, pickPhotos, uploadHandwrittenPhotos } from "./HandwrittenUpload";
+import { HandwrittenEditForm, HandwrittenUploadForm, pickPhotos, uploadHandwrittenPhotos } from "./HandwrittenUpload";
 import type { MemoryMediaItem } from "@/types/memories";
 import type { HandwrittenLetterItem, HandwrittenPhoto } from "@/types/handwritten";
 
@@ -49,10 +49,15 @@ function LetterCard({ l, partner, onOpen }: { l: HandwrittenLetterItem; partner:
   );
 }
 
-/** Opens one handwritten letter. Its photos are signed on demand, and either partner can add more pages. */
-function LetterPanel({ letter, worldId, meId, partner, onChanged }: {
-  letter: HandwrittenLetterItem; worldId: string; meId: string; partner: string; onChanged: () => void;
+/** Opens one handwritten letter. Its photos are signed on demand, and either partner can edit, add pages, or move it to Trash. */
+function LetterPanel({ letter, worldId, meId, partner, onChanged, onEdited, onDeleted, onBusyChange }: {
+  letter: HandwrittenLetterItem; worldId: string; meId: string; partner: string;
+  onChanged: () => void; onEdited: () => void; onDeleted: () => void; onBusyChange: (busy: boolean) => void;
 }) {
+  const [editing, setEditing] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleting, setDeleting] = useState(false);
+  const [actionError, setActionError] = useState("");
   const [photos, setPhotos] = useState<HandwrittenPhoto[]>([]);
   const [items, setItems] = useState<MemoryMediaItem[]>([]);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
@@ -87,10 +92,40 @@ function LetterPanel({ letter, worldId, meId, partner, onChanged }: {
     } finally { setProgress(""); setBusy(false); }
   }
 
+  async function handleDelete() {
+    if (deleting) return;
+    setDeleting(true);
+    onBusyChange(true);
+    setActionError("");
+    try {
+      await softDeleteHandwrittenLetter(createClient(), letter.id);
+      onBusyChange(false);
+      onDeleted();
+    } catch (err) {
+      setActionError(err instanceof Error ? err.message : genericMessage(err as Error, "handwritten-delete"));
+      setDeleting(false);
+      onBusyChange(false);
+    }
+  }
+
+  if (editing) {
+    return (
+      <HandwrittenEditForm
+        letter={letter}
+        onBusyChange={onBusyChange}
+        onCancel={() => setEditing(false)}
+        onDone={() => { setEditing(false); onEdited(); }}
+      />
+    );
+  }
+
   const unopened = photos.length - items.length;
   return (
     <div className="mt-4 space-y-5">
       <p className="text-sm text-muted">{fmtWritten(letter.createdAt)} · {letter.byMe ? "from you" : `from ${partner}`} · shared with both of you</p>
+      {letter.description && (
+        <p className="whitespace-pre-wrap rounded-2xl border border-ink/10 bg-blush/35 px-4 py-3 text-sm leading-relaxed text-ink/90">{letter.description}</p>
+      )}
 
       {status === "loading" && <p role="status" className="text-muted">Opening the pages…</p>}
       {status === "error" && (
@@ -100,29 +135,78 @@ function LetterPanel({ letter, worldId, meId, partner, onChanged }: {
       {status === "ready" && items.length > 0 && <MediaGallery media={items} title={label(letter)} />}
       {status === "ready" && unopened > 0 && <p className="text-sm text-muted">{unopened === 1 ? "One photo" : `${unopened} photos`} couldn't be opened just now. Close this and open the letter again to retry.</p>}
 
-      {status === "ready" && (
-        <div className="flex flex-wrap items-center gap-3 border-t border-ink/10 pt-5">
-          <input ref={input} type="file" accept={HANDWRITTEN_ACCEPT} multiple onChange={(e) => void add(e.target.files)} disabled={busy} className="peer sr-only" id="hw-add" />
-          <label htmlFor="hw-add" className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-ink/15 px-6 transition-colors motion-reduce:transition-none hover:border-rose hover:text-rose peer-focus-visible:border-rose peer-disabled:opacity-60"><ImagePlus size={16} aria-hidden />Add photos</label>
+      <div className="flex flex-wrap items-center gap-3 border-t border-ink/10 pt-5">
+        {status === "ready" && (
+          <>
+            <input ref={input} type="file" accept={HANDWRITTEN_ACCEPT} multiple onChange={(e) => void add(e.target.files)} disabled={busy || deleting} className="peer sr-only" id="hw-add" />
+            <label htmlFor="hw-add" className="inline-flex min-h-12 cursor-pointer items-center gap-2 rounded-full border border-ink/15 px-6 transition-colors motion-reduce:transition-none hover:border-rose hover:text-rose peer-focus-visible:border-rose peer-disabled:opacity-60"><ImagePlus size={16} aria-hidden />Add photos</label>
+          </>
+        )}
+        <button type="button" onClick={() => { setConfirmDelete(false); setActionError(""); setEditing(true); }} disabled={busy || deleting} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/15 px-5 text-sm transition-colors motion-reduce:transition-none hover:border-rose hover:text-rose disabled:opacity-60">
+          <Pencil size={15} aria-hidden />Edit
+        </button>
+        {!confirmDelete && (
+          <button type="button" onClick={() => { setActionError(""); setConfirmDelete(true); }} disabled={busy || deleting} className="inline-flex min-h-12 items-center gap-2 rounded-full border border-ink/15 px-5 text-sm text-muted transition-colors motion-reduce:transition-none hover:border-rose hover:text-rose disabled:opacity-60">
+            <Trash2 size={15} aria-hidden />Delete
+          </button>
+        )}
+      </div>
+
+      {confirmDelete && (
+        <div role="alertdialog" aria-label="Move letter to Trash" className="space-y-3 rounded-2xl border border-rose/25 bg-blush/50 p-4">
+          <p className="text-sm text-ink">Move this handwritten letter to Trash? All {letter.photoCount === 1 ? "1 page" : `${letter.photoCount} pages`} will be kept safe and either of you can restore it anytime.</p>
+          <div className="flex flex-wrap items-center gap-3">
+            <button type="button" onClick={() => void handleDelete()} disabled={deleting} className="min-h-11 rounded-full bg-rose px-6 text-sm text-paper transition-opacity hover:opacity-90 disabled:opacity-60">
+              {deleting ? "Moving to Trash…" : "Move to Trash"}
+            </button>
+            <button type="button" onClick={() => setConfirmDelete(false)} disabled={deleting} className="min-h-11 rounded-full px-5 text-sm text-muted transition-colors hover:text-ink disabled:opacity-60">
+              Cancel
+            </button>
+          </div>
         </div>
       )}
-      <p role="alert" aria-live="polite" className="min-h-5 text-sm text-rose">{error || progress}</p>
+
+      <p role="alert" aria-live="polite" className="min-h-5 text-sm text-rose">{actionError || error || progress}</p>
     </div>
   );
 }
 
-export function HandwrittenLettersView({ letters, worldId, meId, partner }: { letters: HandwrittenLetterItem[]; worldId: string; meId: string; partner: string }) {
+export function HandwrittenLettersView({ letters, trashed, worldId, meId, partner }: {
+  letters: HandwrittenLetterItem[]; trashed: HandwrittenLetterItem[]; worldId: string; meId: string; partner: string;
+}) {
   const router = useRouter();
   const reduce = useReducedMotion();
   const rise = reduce ? RISE_STILL : RISE;
+  const [view, setView] = useState<"active" | "trash">("active");
   const [openId, setOpenId] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [formBusy, setFormBusy] = useState(false);
+  const [panelBusy, setPanelBusy] = useState(false);
+  const [restoringId, setRestoringId] = useState<string | null>(null);
+  const [restoreError, setRestoreError] = useState("");
   const dirty = useRef(false);
 
   const open = letters.find((l) => l.id === openId);
-  const closeOpen = useCallback(() => { setOpenId(null); if (dirty.current) { dirty.current = false; router.refresh(); } }, [router]);
+  const closeOpen = useCallback(() => {
+    if (panelBusy) return;
+    setOpenId(null);
+    if (dirty.current) { dirty.current = false; router.refresh(); }
+  }, [panelBusy, router]);
   const markDirty = useCallback(() => { dirty.current = true; }, []);
+
+  async function handleRestore(id: string) {
+    if (restoringId !== null) return;
+    setRestoringId(id);
+    setRestoreError("");
+    try {
+      await restoreHandwrittenLetter(createClient(), id);
+      router.refresh();
+    } catch (err) {
+      setRestoreError(err instanceof Error ? err.message : genericMessage(err as Error, "handwritten-restore"));
+    } finally {
+      setRestoringId(null);
+    }
+  }
 
   const addButton = (cls: string) => (
     <motion.button whileTap={reduce ? undefined : TAP} onClick={() => setAdding(true)} aria-label="Add handwritten letter" className={cls}>
@@ -136,26 +220,94 @@ export function HandwrittenLettersView({ letters, worldId, meId, partner }: { le
           <p className="eyebrow">Letters</p>
           <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">In your own <span className="italic text-rose">handwriting</span>.</h1>
         </div>
-        {letters.length > 0 && addButton("flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-colors motion-reduce:transition-none hover:bg-rose")}
+        {(letters.length > 0 || trashed.length > 0) && addButton("flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-colors motion-reduce:transition-none hover:bg-rose")}
       </motion.header>
-      <motion.div variants={rise}><LettersTabs current="handwritten" /></motion.div>
+      <motion.div variants={rise} className="flex flex-wrap items-center justify-between gap-3">
+        <LettersTabs current="handwritten" />
+        <div className="flex items-center gap-2" role="group" aria-label="Handwritten letter view">
+          <button
+            type="button"
+            onClick={() => { setRestoreError(""); setView("active"); }}
+            aria-pressed={view === "active"}
+            className={`min-h-10 rounded-full px-4 text-sm transition-colors motion-reduce:transition-none ${view === "active" ? "bg-ink text-paper" : "border border-ink/15 text-muted hover:text-ink"}`}
+          >
+            Letters ({letters.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => { setRestoreError(""); setView("trash"); }}
+            aria-pressed={view === "trash"}
+            className={`inline-flex min-h-10 items-center gap-1.5 rounded-full px-4 text-sm transition-colors motion-reduce:transition-none ${view === "trash" ? "bg-ink text-paper" : "border border-ink/15 text-muted hover:text-ink"}`}
+          >
+            <Trash2 size={14} aria-hidden />Trash ({trashed.length})
+          </button>
+        </div>
+      </motion.div>
 
-      {letters.length === 0 ? (
-        <motion.section variants={rise} aria-labelledby="hw-empty" className="surface mx-auto max-w-lg px-8 py-14 text-center">
-          <span className="mx-auto grid size-14 place-items-center rounded-full bg-blush text-rose"><PenLine size={24} aria-hidden /></span>
-          <h2 id="hw-empty" className="mt-6 font-display text-3xl">Pages written by <span className="italic text-rose">hand</span>, kept safe.</h2>
-          <p className="mt-3 text-muted">Photograph a handwritten letter, page by page, and keep it here. Both of you can see it.</p>
-          {addButton("mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-8 text-paper transition-colors motion-reduce:transition-none hover:bg-rose")}
-        </motion.section>
+      {view === "active" ? (
+        letters.length === 0 ? (
+          <motion.section variants={rise} aria-labelledby="hw-empty" className="surface mx-auto max-w-lg px-8 py-14 text-center">
+            <span className="mx-auto grid size-14 place-items-center rounded-full bg-blush text-rose"><PenLine size={24} aria-hidden /></span>
+            <h2 id="hw-empty" className="mt-6 font-display text-3xl">Pages written by <span className="italic text-rose">hand</span>, kept safe.</h2>
+            <p className="mt-3 text-muted">Photograph a handwritten letter, page by page, and keep it here. Both of you can see it.</p>
+            {addButton("mt-7 inline-flex min-h-12 items-center gap-2 rounded-full bg-ink px-8 text-paper transition-colors motion-reduce:transition-none hover:bg-rose")}
+          </motion.section>
+        ) : (
+          <ul className="grid gap-4 sm:grid-cols-2">{letters.map((l) => <LetterCard key={l.id} l={l} partner={partner} onOpen={() => setOpenId(l.id)} />)}</ul>
+        )
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2">{letters.map((l) => <LetterCard key={l.id} l={l} partner={partner} onOpen={() => setOpenId(l.id)} />)}</ul>
+        <div className="space-y-4">
+          {restoreError && <p role="alert" aria-live="polite" className="text-sm text-rose">{restoreError}</p>}
+          {trashed.length === 0 ? (
+            <motion.section variants={rise} aria-labelledby="hw-trash-empty" className="surface mx-auto max-w-lg px-8 py-12 text-center">
+              <span className="mx-auto grid size-12 place-items-center rounded-full bg-blush text-rose"><Trash2 size={20} aria-hidden /></span>
+              <h2 id="hw-trash-empty" className="mt-5 font-display text-2xl">Trash is empty.</h2>
+              <p className="mt-2 text-sm text-muted">Deleted handwritten letters appear here with all their photos preserved, and either of you can restore them anytime.</p>
+            </motion.section>
+          ) : (
+            <ul className="grid gap-4 sm:grid-cols-2">
+              {trashed.map((l) => (
+                <li key={l.id} className="surface flex flex-col justify-between gap-4 p-5">
+                  <div className="space-y-1.5">
+                    <p className="font-display text-xl text-ink">{label(l)}</p>
+                    <p className="text-xs text-muted">Deleted {fmtWritten(l.deletedAt ?? l.createdAt)} · {l.byMe ? "from you" : `from ${partner}`}</p>
+                    <p className="text-xs text-muted">{l.photoCount} {l.photoCount === 1 ? "page" : "pages"} preserved</p>
+                    {l.description && <p className="line-clamp-3 pt-1 text-sm text-muted">{l.description}</p>}
+                  </div>
+                  <div>
+                    <button
+                      type="button"
+                      onClick={() => void handleRestore(l.id)}
+                      disabled={restoringId !== null}
+                      className="inline-flex min-h-11 items-center gap-2 rounded-full border border-ink/15 px-5 text-sm transition-colors motion-reduce:transition-none hover:border-rose hover:text-rose disabled:opacity-60"
+                    >
+                      <RotateCcw size={15} aria-hidden />{restoringId === l.id ? "Restoring…" : "Restore"}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       )}
 
       <Sheet open={adding} onClose={() => !formBusy && setAdding(false)} title="Add a handwritten letter">
         <HandwrittenUploadForm worldId={worldId} meId={meId} onBusyChange={setFormBusy} onCancel={() => setAdding(false)} onDone={() => { setAdding(false); router.refresh(); }} />
       </Sheet>
       <Sheet open={!!open} onClose={closeOpen} title={open ? label(open) : "Handwritten letter"}>
-        {open && <LetterPanel key={open.id} letter={open} worldId={worldId} meId={meId} partner={partner} onChanged={markDirty} />}
+        {open && (
+          <LetterPanel
+            key={open.id}
+            letter={open}
+            worldId={worldId}
+            meId={meId}
+            partner={partner}
+            onBusyChange={setPanelBusy}
+            onChanged={markDirty}
+            onEdited={() => router.refresh()}
+            onDeleted={() => { setOpenId(null); dirty.current = false; router.refresh(); }}
+          />
+        )}
       </Sheet>
     </motion.div>
   );

@@ -5,6 +5,10 @@ import { ImagePlus, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { genericMessage } from "@/lib/auth/messages";
 import { HANDWRITTEN_ACCEPT, HANDWRITTEN_BUCKET, handwrittenPath, validateHandwrittenFile } from "@/lib/handwritten/media";
+import { updateHandwrittenLetter } from "@/lib/data/handwritten";
+import type { HandwrittenLetterItem } from "@/types/handwritten";
+
+const MAX_DESCRIPTION = 20_000;
 
 type Supabase = ReturnType<typeof createClient>;
 const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors motion-reduce:transition-none focus:border-rose disabled:opacity-60";
@@ -50,6 +54,7 @@ export function HandwrittenUploadForm({ worldId, meId, onDone, onCancel, onBusyC
 }) {
   const reduce = useReducedMotion(); // explicit: no tap-scale when the user prefers reduced motion
   const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
   const [files, setFiles] = useState<File[]>([]);
   const [busy, setBusyState] = useState(false);
   const [error, setError] = useState("");
@@ -67,11 +72,16 @@ export function HandwrittenUploadForm({ worldId, meId, onDone, onCancel, onBusyC
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy || !files.length) return;
+    const trimmedDescription = description.trim();
+    if (trimmedDescription.length > MAX_DESCRIPTION) {
+      setError("Description must be 20,000 characters or fewer.");
+      return;
+    }
     setBusy(true); setError("");
     let completed = false;
     try {
       const supabase = createClient();
-      const { data, error: err } = await supabase.from("handwritten_letters").insert({ world_id: worldId, created_by: meId, title: title.trim() || null }).select("id").single();
+      const { data, error: err } = await supabase.from("handwritten_letters").insert({ world_id: worldId, created_by: meId, title: title.trim() || null, description: trimmedDescription || null }).select("id").single();
       if (err || !data) { setError(genericMessage(err, "handwritten-create")); return; }
       const { added, failed } = await uploadHandwrittenPhotos(supabase, { worldId, meId, letterId: data.id, files, onProgress: (d, t) => setProgress(`Uploading ${Math.min(d + 1, t)} of ${t}…`) });
       if (added === 0) {
@@ -100,6 +110,11 @@ export function HandwrittenUploadForm({ worldId, meId, onDone, onCancel, onBusyC
     <form onSubmit={submit} className="mt-5 space-y-5">
       <div className="space-y-1.5"><label htmlFor="hw-title" className="text-sm text-muted">Title <span className="opacity-70">(optional)</span></label>
         <input id="hw-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} disabled={busy} className={field} placeholder="e.g. The letter from our first trip" /></div>
+      <div className="space-y-1.5">
+        <label htmlFor="hw-description" className="text-sm text-muted">Description <span className="opacity-70">(optional)</span></label>
+        <textarea id="hw-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={MAX_DESCRIPTION} rows={4} disabled={busy} className={`${field} py-3 resize-y`} placeholder="Add a note about when this was written or what it means…" />
+        <p className="text-right text-xs text-muted">{description.length.toLocaleString()} / 20,000</p>
+      </div>
       <div className="space-y-2">
         <p className="text-sm text-muted">Photos of the pages <span className="opacity-70">(up to 50 MB each)</span></p>
         {files.length > 0 && (
@@ -122,6 +137,60 @@ export function HandwrittenUploadForm({ worldId, meId, onDone, onCancel, onBusyC
         <motion.button whileTap={reduce ? undefined : { scale: 0.97 }} type="submit" disabled={busy || !files.length} className="min-h-12 rounded-full bg-ink px-8 text-paper transition-colors motion-reduce:transition-none hover:bg-rose disabled:opacity-60">
           {busy ? "Uploading…" : files.length > 1 ? `Keep these ${files.length} pages` : "Keep this page"}</motion.button>
         <button type="button" onClick={onCancel} disabled={busy} className="min-h-12 rounded-full px-5 text-muted transition-colors motion-reduce:transition-none hover:text-ink">Cancel</button>
+      </div>
+    </form>
+  );
+}
+
+/** Edit an existing handwritten letter's title and description. Both partners can edit any shared letter. */
+export function HandwrittenEditForm({ letter, onDone, onCancel, onBusyChange }: {
+  letter: HandwrittenLetterItem; onDone: () => void; onCancel: () => void; onBusyChange: (busy: boolean) => void;
+}) {
+  const reduce = useReducedMotion();
+  const [title, setTitle] = useState(letter.title ?? "");
+  const [description, setDescription] = useState(letter.description ?? "");
+  const [busy, setBusyState] = useState(false);
+  const [error, setError] = useState("");
+  const setBusy = (b: boolean) => { setBusyState(b); onBusyChange(b); };
+
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (busy) return;
+    const trimmedTitle = title.trim();
+    const trimmedDescription = description.trim();
+    if (trimmedTitle.length > 200) { setError("Title must be 200 characters or fewer."); return; }
+    if (trimmedDescription.length > MAX_DESCRIPTION) { setError("Description must be 20,000 characters or fewer."); return; }
+    setError("");
+    setBusy(true);
+    try {
+      await updateHandwrittenLetter(createClient(), letter.id, {
+        title: trimmedTitle || null,
+        description: trimmedDescription || null,
+      });
+      setBusy(false);
+      onDone();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : genericMessage(err as Error, "handwritten-update"));
+      setBusy(false);
+    }
+  };
+
+  return (
+    <form onSubmit={submit} className="mt-4 space-y-5">
+      <div className="space-y-1.5">
+        <label htmlFor="hw-edit-title" className="text-sm text-muted">Title <span className="opacity-70">(optional)</span></label>
+        <input id="hw-edit-title" value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} disabled={busy} className={field} placeholder="e.g. The letter from our first trip" />
+      </div>
+      <div className="space-y-1.5">
+        <label htmlFor="hw-edit-description" className="text-sm text-muted">Description <span className="opacity-70">(optional)</span></label>
+        <textarea id="hw-edit-description" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={MAX_DESCRIPTION} rows={5} disabled={busy} className={`${field} py-3 resize-y`} placeholder="Add a note about when this was written or what it means…" />
+        <p className="text-right text-xs text-muted">{description.length.toLocaleString()} / 20,000</p>
+      </div>
+      <p role="alert" aria-live="polite" className="min-h-5 text-sm text-rose">{error}</p>
+      <div className="flex items-center gap-3">
+        <motion.button whileTap={reduce ? undefined : { scale: 0.97 }} type="submit" disabled={busy} className="min-h-12 rounded-full bg-ink px-8 text-paper transition-colors motion-reduce:transition-none hover:bg-rose disabled:opacity-60">
+          {busy ? "Saving…" : "Save changes"}</motion.button>
+        <button type="button" onClick={onCancel} disabled={busy} className="min-h-12 rounded-full px-5 text-muted transition-colors motion-reduce:transition-none hover:text-ink disabled:opacity-60">Cancel</button>
       </div>
     </form>
   );

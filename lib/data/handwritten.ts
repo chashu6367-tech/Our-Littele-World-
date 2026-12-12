@@ -4,7 +4,24 @@ import type { MemoryMediaItem } from "@/types/memories";
 import type { HandwrittenLetterItem, HandwrittenPhoto } from "@/types/handwritten";
 
 type PhotoRow = { id: string; storage_path: string; file_name: string };
-type LetterRow = { id: string; title: string | null; created_by: string; created_at: string; handwritten_letter_photos: PhotoRow[] };
+type LetterRow = {
+  id: string;
+  title: string | null;
+  description: string | null;
+  created_by: string;
+  created_at: string;
+  deleted_at: string | null;
+  handwritten_letter_photos: PhotoRow[];
+};
+type TrashedRow = {
+  id: string;
+  title: string | null;
+  description: string | null;
+  created_by: string;
+  created_at: string;
+  deleted_at: string;
+  handwritten_letter_photos: { id: string }[];
+};
 const toPhoto = (p: PhotoRow): HandwrittenPhoto => ({ id: p.id, path: p.storage_path, fileName: p.file_name });
 
 /**
@@ -13,7 +30,7 @@ const toPhoto = (p: PhotoRow): HandwrittenPhoto => ({ id: p.id, path: p.storage_
  */
 export async function getHandwrittenLetters(supabase: SupabaseClient, meId: string): Promise<HandwrittenLetterItem[]> {
   const { data, error } = await supabase.from("handwritten_letters")
-    .select("id, title, created_by, created_at, handwritten_letter_photos!inner(id, storage_path, file_name)")
+    .select("id, title, description, created_by, created_at, deleted_at, handwritten_letter_photos!inner(id, storage_path, file_name)")
     .is("deleted_at", null).is("handwritten_letter_photos.deleted_at", null)
     .order("created_at", { ascending: false }).order("id", { ascending: false })
     .order("created_at", { referencedTable: "handwritten_letter_photos", ascending: true })
@@ -23,10 +40,54 @@ export async function getHandwrittenLetters(supabase: SupabaseClient, meId: stri
   const rows = data ?? [];
   const covers = await signPaths(supabase, rows.map((r) => r.handwritten_letter_photos[0]?.storage_path).filter((p): p is string => !!p));
   return rows.map((r) => ({
-    id: r.id, title: r.title, createdAt: r.created_at, byMe: r.created_by === meId,
+    id: r.id, title: r.title, description: r.description, createdAt: r.created_at, deletedAt: r.deleted_at, byMe: r.created_by === meId,
     photoCount: r.handwritten_letter_photos.length,
     coverUrl: covers.get(r.handwritten_letter_photos[0]?.storage_path ?? "") ?? null,
   }));
+}
+
+/** Loads soft-deleted handwritten letters (Trash) without signing Storage paths (Storage SELECT requires live letters). */
+export async function getTrashedHandwrittenLetters(supabase: SupabaseClient, meId: string): Promise<HandwrittenLetterItem[]> {
+  const { data, error } = await supabase.from("handwritten_letters")
+    .select("id, title, description, created_by, created_at, deleted_at, handwritten_letter_photos!inner(id)")
+    .not("deleted_at", "is", null).is("handwritten_letter_photos.deleted_at", null)
+    .order("deleted_at", { ascending: false }).order("id", { ascending: false })
+    .limit(100).returns<TrashedRow[]>();
+  if (error) throw new Error("Trashed handwritten letters could not be loaded");
+  return (data ?? []).map((r) => ({
+    id: r.id, title: r.title, description: r.description, createdAt: r.created_at, deletedAt: r.deleted_at, byMe: r.created_by === meId,
+    photoCount: r.handwritten_letter_photos.length,
+    coverUrl: null,
+  }));
+}
+
+export async function updateHandwrittenLetter(
+  supabase: SupabaseClient,
+  id: string,
+  values: { title: string | null; description: string | null },
+): Promise<void> {
+  const { data, error } = await supabase.from("handwritten_letters").update(values).eq("id", id).select("id");
+  if (error || !data?.length) throw error ?? new Error("Handwritten letter could not be updated");
+}
+
+export async function softDeleteHandwrittenLetter(supabase: SupabaseClient, id: string): Promise<void> {
+  const { data, error } = await supabase
+    .from("handwritten_letters")
+    .update({ deleted_at: new Date().toISOString() })
+    .eq("id", id)
+    .is("deleted_at", null)
+    .select("id");
+  if (error || !data?.length) throw error ?? new Error("Handwritten letter could not be moved to Trash");
+}
+
+export async function restoreHandwrittenLetter(supabase: SupabaseClient, id: string): Promise<void> {
+  const { data, error } = await supabase
+    .from("handwritten_letters")
+    .update({ deleted_at: null })
+    .eq("id", id)
+    .not("deleted_at", "is", null)
+    .select("id");
+  if (error || !data?.length) throw error ?? new Error("Handwritten letter could not be restored");
 }
 
 async function signPaths(supabase: SupabaseClient, paths: string[]) {
