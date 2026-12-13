@@ -18,8 +18,10 @@ export const getWorldContext = cache(async (): Promise<WorldContext> => {
   const partnerId = world.partner_one_id === user.id ? world.partner_two_id : world.partner_one_id;
   const { data: profiles } = await supabase.from("profiles").select("id, display_name").in("id", [user.id, partnerId]).returns<ProfileRow[]>();
   const name = (id: string) => profiles?.find((p) => p.id === id)?.display_name;
+  const displayName = name(user.id) ?? "You";
+  const greetingName = user.email?.toLowerCase() === "minchu@bujju.com" ? "Chinnamma" : displayName;
   return {
-    me: { id: user.id, displayName: name(user.id) ?? "You" },
+    me: { id: user.id, displayName, greetingName },
     partner: name(partnerId) ? { displayName: name(partnerId)! } : null,
     world: { id: world.id, name: world.name, relationshipStartDate: world.relationship_start_date },
   };

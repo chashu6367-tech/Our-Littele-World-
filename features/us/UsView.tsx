@@ -2,7 +2,7 @@
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, CalendarHeart, Compass, Pencil } from "lucide-react";
+import { ArrowRight, CalendarHeart, Compass, Heart, Pencil } from "lucide-react";
 import { Sheet } from "@/components/Sheet";
 import { WorldForm } from "@/features/settings/WorldForm";
 import { fmtDate } from "@/lib/format";
@@ -23,23 +23,27 @@ export function UsView({ data, milestones }: { data: RelationshipData; milestone
         <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">The two of <span className="italic text-rose">us</span>.</h1>
       </motion.header>
 
-      <motion.article variants={rise} aria-labelledby="us-names" className="relative isolate overflow-hidden rounded-[2rem] p-8 text-paper shadow-soft sm:p-10"
-        style={{ background: "linear-gradient(160deg,#3b2a31,#6b3a47 60%,#8f4a58)" }}>
-        <div aria-hidden className="absolute -right-16 -top-20 -z-10 size-72 rounded-full bg-gold/35 blur-3xl" />
-        <div aria-hidden className="absolute -bottom-24 left-1/4 -z-10 size-64 rounded-full bg-rose/45 blur-3xl" />
-        <p className="eyebrow text-paper/70">{data.world.name}</p>
+      <motion.article variants={rise} aria-labelledby="us-names" className="relative isolate overflow-hidden rounded-[2rem] border border-rose/20 bg-[#3b2a31] p-8 text-paper shadow-soft sm:p-10">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/images/us-card-collage.jpg" alt="" aria-hidden decoding="async" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-center" />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(160deg, rgba(46,27,34,0.62) 0%, rgba(82,41,54,0.72) 52%, rgba(54,27,36,0.64) 100%)" }} />
+        <p className="eyebrow text-paper/80">YASHNA WORLD</p>
         <h2 id="us-names" className="sr-only">The two of us</h2>
         <div className="mt-6 grid items-center gap-4 sm:grid-cols-[1fr_auto_1fr]">
           {data.partners.map((p, i) => (
             <Fragment key={i}>
-              {i === 1 && <span aria-hidden className="font-display text-3xl italic text-gold sm:text-4xl">&amp;</span>}
+              {i === 1 && (
+                <span aria-hidden className="flex justify-center">
+                  <Heart className="size-7 fill-rose text-rose drop-shadow-sm sm:size-8" />
+                </span>
+              )}
               <div className={i === 1 ? "sm:text-left" : "sm:text-right"}>
-                <p className="break-words font-display text-4xl leading-tight sm:text-5xl">{p.displayName ?? "Your partner"}</p>
-                {p.isMe && <p className="mt-1 text-sm text-paper/70">that's you</p>}
+                <p className="break-words font-display text-4xl leading-tight drop-shadow-sm sm:text-5xl">{p.displayName ?? "Your partner"}</p>
               </div>
             </Fragment>
           ))}
         </div>
+        <p className="mt-3 text-center text-sm text-paper/80">that&apos;s we</p>
       </motion.article>
 
       <motion.section variants={rise} aria-labelledby="us-date" className="surface flex flex-wrap items-center justify-between gap-5 p-6 sm:p-8">

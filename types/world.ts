@@ -1,5 +1,5 @@
 export interface WorldContext {
-  me: { id: string; displayName: string };
+  me: { id: string; displayName: string; greetingName?: string };
   partner: { displayName: string } | null;
   world: { id: string; name: string; relationshipStartDate: string | null };
 }

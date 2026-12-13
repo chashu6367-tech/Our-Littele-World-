@@ -38,6 +38,7 @@ function Section({ id, title, items, empty, partner, href }: { id: string; title
 export function HomeView({ ctx, preview }: { ctx: WorldContext; preview: HomePreview }) {
   const openCreate = useOpenCreate();
   const viewer = ctx.me.displayName;
+  const greetingName = ctx.me.greetingName ?? viewer;
   const partner = ctx.partner?.displayName ?? "your partner";
   // Shown only when the couple has actually set a date. No duration is ever calculated.
   const since = ctx.world.relationshipStartDate ? fmt(ctx.world.relationshipStartDate) : null;
@@ -45,7 +46,7 @@ export function HomeView({ ctx, preview }: { ctx: WorldContext; preview: HomePre
     <motion.div variants={list} initial="hidden" animate="show" className="mx-auto max-w-4xl space-y-14 pt-2">
       <motion.header variants={rise}>
         <p className="eyebrow">{ctx.world.name}</p>
-        <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">Welcome back, <span className="italic text-rose">{viewer}</span>.</h1>
+        <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">Welcome back, <span className="italic text-rose">{greetingName}</span>.</h1>
         <p className="mt-3 text-lg text-muted">Your little world is waiting.</p>
       </motion.header>
 
