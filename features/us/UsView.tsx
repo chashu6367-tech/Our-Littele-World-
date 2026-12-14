@@ -16,6 +16,7 @@ export function UsView({ data, milestones }: { data: RelationshipData; milestone
   const [editing, setEditing] = useState(false);
   const date = data.world.relationshipStartDate;
   const partnerName = data.partners.find((p) => !p.isMe)?.displayName ?? "Your partner";
+  const tagline = data.me.email?.toLowerCase() === "minchu@bujju.com" ? "Baby... That's Us❤️" : "That's Us❤️";
   return (
     <motion.div variants={list} initial="hidden" animate="show" className="mx-auto max-w-4xl space-y-12 pt-2">
       <motion.header variants={rise}>
@@ -23,27 +24,30 @@ export function UsView({ data, milestones }: { data: RelationshipData; milestone
         <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">The two of <span className="italic text-rose">us</span>.</h1>
       </motion.header>
 
-      <motion.article variants={rise} aria-labelledby="us-names" className="relative isolate overflow-hidden rounded-[2rem] border border-rose/20 bg-[#3b2a31] p-8 text-paper shadow-soft sm:p-10">
+      <motion.article variants={rise} aria-labelledby="us-names" className="relative isolate flex min-h-48 flex-col items-center justify-end overflow-hidden rounded-[2rem] border border-rose/20 bg-[#3b2a31] px-8 pt-20 pb-5 text-media-ink shadow-soft sm:min-h-56 sm:px-10 sm:pt-24 sm:pb-6">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/us-card-collage.jpg" alt="" aria-hidden decoding="async" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-center" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(160deg, rgba(46,27,34,0.62) 0%, rgba(82,41,54,0.72) 52%, rgba(54,27,36,0.64) 100%)" }} />
-        <p className="eyebrow text-paper/80">YASHNA WORLD</p>
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(180deg, rgba(46,27,34,0.12) 0%, rgba(50,24,33,0.38) 58%, rgba(36,18,24,0.78) 100%)" }} />
+        <p className="absolute bottom-2.5 left-3 inline-flex items-center gap-1 rounded-full bg-media-ink/90 px-2 py-[1px] font-display text-[7px] font-semibold tracking-[0.13em] shadow-sm backdrop-blur-[2px] sm:bottom-3.5 sm:left-4 sm:text-[8px]">
+          <span className="text-[#1c1417]">YASHNA</span>
+          <span className="text-[#a8485a]">WORLD</span>
+        </p>
         <h2 id="us-names" className="sr-only">The two of us</h2>
-        <div className="mt-6 grid items-center gap-4 sm:grid-cols-[1fr_auto_1fr]">
+        <div className="grid w-full grid-cols-[1fr_auto_1fr] items-center gap-2 sm:gap-2.5">
           {data.partners.map((p, i) => (
             <Fragment key={i}>
               {i === 1 && (
                 <span aria-hidden className="flex justify-center">
-                  <Heart className="size-7 fill-rose text-rose drop-shadow-sm sm:size-8" />
+                  <Heart className="size-4 fill-[#a8485a] text-[#a8485a] drop-shadow-sm sm:size-5" />
                 </span>
               )}
-              <div className={i === 1 ? "sm:text-left" : "sm:text-right"}>
-                <p className="break-words font-display text-4xl leading-tight drop-shadow-sm sm:text-5xl">{p.displayName ?? "Your partner"}</p>
+              <div className={i === 1 ? "translate-y-2.5 text-left sm:translate-y-3" : "-translate-y-2.5 text-right sm:-translate-y-3"}>
+                <p className="break-words font-display text-[1.4rem] leading-tight drop-shadow-[0_2px_6px_rgba(0,0,0,0.65)] sm:text-[1.8rem]">{p.displayName ?? "Your partner"}</p>
               </div>
             </Fragment>
           ))}
         </div>
-        <p className="mt-3 text-center text-sm text-paper/80">that&apos;s we</p>
+        <p className="mt-4 text-center font-display text-sm italic tracking-wide text-media-ink/95 drop-shadow-[0_1px_4px_rgba(0,0,0,0.65)]">{tagline}</p>
       </motion.article>
 
       <motion.section variants={rise} aria-labelledby="us-date" className="surface flex flex-wrap items-center justify-between gap-5 p-6 sm:p-8">
