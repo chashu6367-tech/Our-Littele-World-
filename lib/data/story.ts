@@ -1,4 +1,5 @@
 import { createClient } from "@/lib/supabase/server";
+import { buildUpcomingList, type AnniversaryCandidate } from "@/lib/story/upcoming";
 import type { StoryData, StoryEntry, UpcomingMilestone } from "@/types/story";
 import type { Visibility } from "@/types/world";
 
@@ -35,16 +36,123 @@ export async function getStory(meId: string): Promise<StoryData> {
 }
 
 /**
- * Shared milestones from today onward, soonest first, for the Us page. Own and partner rows come through RLS; the explicit
- * visibility filter keeps this shared page to shared milestones only (own private ones stay on Home and Our Story).
- * "Today" follows Home's convention (server UTC date).
+ * Shared milestones ahead plus upcoming 1+ year anniversaries (next 30 days) across shared milestones, memories,
+ * digital letters, handwritten letters, completed dreams, visited places, and our relationship start date.
+ * Explicit `visibility = 'shared'` and `deleted_at IS NULL` filters ensure private or trashed items never leak onto /world/us.
  */
-export async function getUpcomingMilestones(meId: string, limit = 5): Promise<UpcomingMilestone[]> {
+export async function getUpcomingMilestones(
+  meId: string,
+  limit = 10,
+  relationshipStartDate: string | null = null,
+): Promise<UpcomingMilestone[]> {
   const today = new Date().toISOString().slice(0, 10);
-  const { data, error } = await (await createClient()).from("milestones").select("id, title, description, milestone_date, created_by")
-    .eq("visibility", "shared").gte("milestone_date", today)
-    .order("milestone_date", { ascending: true }).order("created_at", { ascending: true }).limit(limit)
-    .returns<{ id: string; title: string; description: string | null; milestone_date: string; created_by: string }[]>();
-  if (error) throw new Error("Upcoming milestones could not be loaded"); // -> friendly retryable error page
-  return (data ?? []).map((r) => ({ id: r.id, title: r.title, description: r.description, date: r.milestone_date, byMe: r.created_by === meId }));
+  const supabase = await createClient();
+
+  const [futureMs, pastMs, mem, letRes, hwRes, drRes, plRes] = await Promise.all([
+    supabase.from("milestones").select("id, title, description, milestone_date, created_by")
+      .eq("visibility", "shared").gte("milestone_date", today)
+      .order("milestone_date", { ascending: true }).order("created_at", { ascending: true }).limit(limit)
+      .returns<{ id: string; title: string; description: string | null; milestone_date: string; created_by: string }[]>(),
+    supabase.from("milestones").select("id, title, description, milestone_date, created_by")
+      .eq("visibility", "shared").lt("milestone_date", today).limit(CAP)
+      .returns<{ id: string; title: string; description: string | null; milestone_date: string; created_by: string }[]>(),
+    supabase.from("memories").select("id, title, description, memory_date, created_by")
+      .eq("visibility", "shared").is("deleted_at", null).not("memory_date", "is", null).limit(CAP)
+      .returns<{ id: string; title: string; description: string | null; memory_date: string; created_by: string }[]>(),
+    supabase.from("letters").select("id, title, created_at, created_by")
+      .eq("visibility", "shared").is("deleted_at", null).limit(CAP)
+      .returns<{ id: string; title: string; created_at: string; created_by: string }[]>(),
+    supabase.from("handwritten_letters").select("id, title, description, created_at, created_by, handwritten_letter_photos!inner(id)")
+      .is("deleted_at", null).is("handwritten_letter_photos.deleted_at", null).limit(CAP)
+      .returns<{ id: string; title: string | null; description: string | null; created_at: string; created_by: string }[]>(),
+    supabase.from("dreams").select("id, title, completed_at, created_by")
+      .eq("visibility", "shared").eq("status", "achieved").is("deleted_at", null).not("completed_at", "is", null).limit(CAP)
+      .returns<{ id: string; title: string; completed_at: string; created_by: string }[]>(),
+    supabase.from("places").select("id, name, description, visit_date, created_by")
+      .eq("visibility", "shared").eq("is_visited", true).is("deleted_at", null).not("visit_date", "is", null).limit(CAP)
+      .returns<{ id: string; name: string; description: string | null; visit_date: string; created_by: string }[]>(),
+  ]);
+
+  if (futureMs.error || pastMs.error || mem.error || letRes.error || hwRes.error || drRes.error || plRes.error) {
+    throw new Error("Upcoming milestones could not be loaded"); // -> friendly retryable error page
+  }
+
+  const byMe = (r: { created_by: string }) => r.created_by === meId;
+  const candidates: AnniversaryCandidate[] = [
+    ...(relationshipStartDate
+      ? [{
+          id: "relationship-start",
+          kind: "anniversary" as const,
+          title: "Together anniversary",
+          description: null,
+          originDate: relationshipStartDate,
+          byMe: true,
+          href: null,
+        }]
+      : []),
+    ...(pastMs.data ?? []).map((r): AnniversaryCandidate => ({
+      id: r.id,
+      kind: "milestone",
+      title: r.title,
+      description: r.description,
+      originDate: r.milestone_date,
+      byMe: byMe(r),
+      href: "/world/story",
+    })),
+    ...(mem.data ?? []).map((r): AnniversaryCandidate => ({
+      id: r.id,
+      kind: "memory",
+      title: r.title,
+      description: r.description,
+      originDate: r.memory_date,
+      byMe: byMe(r),
+      href: `/world/memories/${r.id}`,
+    })),
+    ...(letRes.data ?? []).map((r): AnniversaryCandidate => ({
+      id: r.id,
+      kind: "letter",
+      title: r.title,
+      description: null,
+      originDate: r.created_at.slice(0, 10),
+      byMe: byMe(r),
+      href: `/world/letters/${r.id}`,
+    })),
+    ...(hwRes.data ?? []).map((r): AnniversaryCandidate => ({
+      id: r.id,
+      kind: "handwritten",
+      title: r.title?.trim() || "Handwritten letter",
+      description: r.description,
+      originDate: r.created_at.slice(0, 10),
+      byMe: byMe(r),
+      href: "/world/letters/handwritten",
+    })),
+    ...(drRes.data ?? []).map((r): AnniversaryCandidate => ({
+      id: r.id,
+      kind: "dream",
+      title: r.title,
+      description: null,
+      originDate: r.completed_at.slice(0, 10),
+      byMe: byMe(r),
+      href: "/world/dreams",
+    })),
+    ...(plRes.data ?? []).map((r): AnniversaryCandidate => ({
+      id: r.id,
+      kind: "place",
+      title: r.name,
+      description: r.description,
+      originDate: r.visit_date,
+      byMe: byMe(r),
+      href: `/world/places/${r.id}`,
+    })),
+  ];
+
+  const future = (futureMs.data ?? []).map((r) => ({
+    id: r.id,
+    title: r.title,
+    description: r.description,
+    date: r.milestone_date,
+    byMe: byMe(r),
+  }));
+
+  return buildUpcomingList(future, candidates, today, limit);
 }

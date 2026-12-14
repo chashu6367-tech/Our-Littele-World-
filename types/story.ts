@@ -13,5 +13,21 @@ export interface StoryEntry {
 }
 export interface StoryData { entries: StoryEntry[]; truncated: boolean }
 export interface Milestone { id: string; title: string; description: string | null; date: string; visibility: Visibility }
-/** A shared milestone still ahead, for the Us page. */
-export interface UpcomingMilestone { id: string; title: string; description: string | null; date: string; byMe: boolean }
+export type UpcomingSourceKind = StoryKind | "letter" | "handwritten" | "anniversary";
+
+/** A shared milestone ahead or an upcoming anniversary of a shared moment, for the Us page. */
+export interface UpcomingMilestone {
+  id: string;
+  kind: UpcomingSourceKind;
+  title: string;
+  description: string | null;
+  /** Next upcoming occurrence date, YYYY-MM-DD. */
+  date: string;
+  /** Original date of the memory/letter/milestone, YYYY-MM-DD. */
+  originDate: string;
+  daysUntil: number;
+  /** Non-null when this item is an anniversary from 1+ years ago. */
+  yearsAgo: number | null;
+  byMe: boolean;
+  href: string | null;
+}

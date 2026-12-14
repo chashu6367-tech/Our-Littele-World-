@@ -2,15 +2,30 @@
 import Link from "next/link";
 import { Fragment, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, CalendarHeart, Compass, Heart, Pencil } from "lucide-react";
+import { ArrowRight, CalendarHeart, Camera, CheckCircle2, Compass, Heart, Mail, MapPin, Pencil, type LucideIcon } from "lucide-react";
 import { Sheet } from "@/components/Sheet";
 import { WorldForm } from "@/features/settings/WorldForm";
 import { fmtDate } from "@/lib/format";
-import type { UpcomingMilestone } from "@/types/story";
+import type { UpcomingMilestone, UpcomingSourceKind } from "@/types/story";
 import type { RelationshipData } from "@/types/world";
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
 const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const KIND_META: Record<UpcomingSourceKind, { label: string; icon: LucideIcon }> = {
+  milestone: { label: "Milestone", icon: Compass },
+  memory: { label: "Memory", icon: Camera },
+  letter: { label: "Letter", icon: Mail },
+  handwritten: { label: "Handwritten letter", icon: Mail },
+  dream: { label: "Dream completed", icon: CheckCircle2 },
+  place: { label: "Place", icon: MapPin },
+  anniversary: { label: "Anniversary", icon: Heart },
+};
+
+function whenLabel(daysUntil: number, yearsAgo: number | null): string {
+  const rel = daysUntil === 0 ? "Today" : daysUntil === 1 ? "Tomorrow" : `In ${daysUntil} days`;
+  if (yearsAgo === null) return rel;
+  return `${rel} · ${yearsAgo} ${yearsAgo === 1 ? "year" : "years"} ago`;
+}
 
 export function UsView({ data, milestones }: { data: RelationshipData; milestones: UpcomingMilestone[] }) {
   const [editing, setEditing] = useState(false);
@@ -69,18 +84,44 @@ export function UsView({ data, milestones }: { data: RelationshipData; milestone
         </div>
         {milestones.length ? (
           <ul className="mt-3 divide-y divide-ink/10">
-            {milestones.map((m) => (
-              <li key={m.id} className="flex items-start gap-4 py-4">
-                <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-blush text-rose"><Compass size={16} aria-hidden /></span>
-                <div className="min-w-0">
-                  <p className="break-words">{m.title}</p>
-                  <p className="mt-1 text-xs text-muted"><time dateTime={m.date}>{fmtDate(m.date)}</time> · {m.byMe ? "added by you" : `added by ${partnerName}`}</p>
-                  {m.description && <p className="mt-2 line-clamp-2 break-words text-sm text-muted">{m.description}</p>}
-                </div>
-              </li>
-            ))}
+            {milestones.map((m) => {
+              const meta = KIND_META[m.kind];
+              const Icon = meta.icon;
+              const inner = (
+                <>
+                  <span className="mt-0.5 grid size-9 shrink-0 place-items-center rounded-full bg-blush text-rose">
+                    <Icon size={16} aria-hidden />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
+                      <span className="rounded-full bg-blush px-2 py-0.5 font-medium text-rose">{meta.label}</span>
+                      <span className="font-medium text-ink">{whenLabel(m.daysUntil, m.yearsAgo)}</span>
+                    </div>
+                    <p className="mt-1.5 break-words font-medium group-hover:text-rose">{m.title}</p>
+                    <p className="mt-1 text-xs text-muted">
+                      <time dateTime={m.date}>{fmtDate(m.date)}</time>
+                      {m.kind !== "anniversary" && (
+                        <> · {m.byMe ? "added by you" : `added by ${partnerName}`}</>
+                      )}
+                    </p>
+                    {m.description && <p className="mt-2 line-clamp-2 break-words text-sm text-muted">{m.description}</p>}
+                  </div>
+                </>
+              );
+              return (
+                <li key={m.id}>
+                  {m.href ? (
+                    <Link href={m.href} className="group flex min-h-11 items-start gap-4 py-4 transition-colors">
+                      {inner}
+                    </Link>
+                  ) : (
+                    <div className="flex items-start gap-4 py-4">{inner}</div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
-        ) : <p className="mt-3 text-muted">Nothing shared is marked ahead yet. Days you mark together in Our Story will appear here.</p>}
+        ) : <p className="mt-3 text-muted">Nothing shared is marked ahead or celebrating an anniversary in the next 30 days. Shared moments from Our Story will appear here as their dates draw near.</p>}
       </motion.section>
 
       <Sheet open={editing} onClose={() => setEditing(false)} title="Our date">
