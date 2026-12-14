@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { saveMessage } from "@/lib/auth/messages";
 import { checkDisplayName, MAX_DISPLAY_NAME } from "@/lib/world/validate";
 
-const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
+const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
 
 /** Your own display name. meId comes from the server session and RLS (profiles_update: id = auth.uid()) rejects any other row. */
 export function ProfileForm({ meId, displayName }: { meId: string; displayName: string | null }) {

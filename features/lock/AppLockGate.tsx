@@ -82,7 +82,7 @@ export function AppLockGate({
               value={secret}
               onChange={(e) => setSecret(e.target.value)}
               disabled={busy || remainingSec > 0}
-              className="mt-1.5 min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors focus:border-rose disabled:opacity-60"
+              className="mt-1.5 min-h-12 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base transition-colors focus:border-rose disabled:opacity-60"
             />
           </div>
 

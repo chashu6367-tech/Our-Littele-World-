@@ -136,7 +136,7 @@ export function MusicView({ songs, worldId, meId, partner }: { songs: Song[]; wo
               <Search size={18} aria-hidden className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-muted" />
               <input id={searchId} type="search" value={query} onChange={(e) => setQuery(e.target.value)} autoComplete="off" spellCheck={false}
                 placeholder="Search by title or artist"
-                className="min-h-12 w-full rounded-full border border-ink/15 bg-white pl-11 pr-12 text-base transition-colors focus:border-rose [&::-webkit-search-cancel-button]:hidden" />
+                className="min-h-12 w-full rounded-full border border-ink/15 bg-field pl-11 pr-12 text-base transition-colors focus:border-rose [&::-webkit-search-cancel-button]:hidden" />
               {query && <button type="button" onClick={() => setQuery("")} aria-label="Clear search" className="absolute right-1 top-1/2 grid size-11 -translate-y-1/2 place-items-center rounded-full text-muted hover:text-ink"><X size={16} aria-hidden /></button>}
             </div>
             <div role="group" aria-label="Filter songs" className="flex flex-wrap gap-2">
@@ -181,7 +181,7 @@ export function MusicView({ songs, worldId, meId, partner }: { songs: Song[]; wo
         <p className="mt-4 text-muted">“{deleting?.title}” will be removed from your world{deleting?.visibility === "shared" ? ", for both of you" : ""}.</p>
         <p role="alert" aria-live="polite" className="mt-3 min-h-5 text-sm text-rose">{deleting ? error : ""}</p>
         <div className="mt-3 flex items-center gap-3">
-          <button onClick={remove} disabled={busy} className="min-h-12 rounded-full bg-rose px-8 text-white transition-colors hover:bg-ink disabled:opacity-60">{busy ? "Deleting…" : "Delete song"}</button>
+          <button onClick={remove} disabled={busy} className="min-h-12 rounded-full bg-rose px-8 text-media-ink transition-colors hover:bg-ink hover:text-paper disabled:opacity-60">{busy ? "Deleting…" : "Delete song"}</button>
           <button onClick={() => setDeleting(null)} disabled={busy} className="min-h-12 rounded-full px-5 text-muted hover:text-ink">Keep it</button>
         </div>
       </Sheet>

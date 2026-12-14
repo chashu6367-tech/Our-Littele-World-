@@ -200,21 +200,21 @@ export function BirthdayExperienceView({
 
       <motion.article
         variants={rise}
-        className="relative isolate overflow-hidden rounded-[2rem] p-8 text-paper shadow-soft sm:p-12"
+        className="relative isolate overflow-hidden rounded-[2rem] p-8 text-media-ink shadow-soft sm:p-12"
         style={{ background: "linear-gradient(160deg,#3b2a31,#6b3a47 60%,#8f4a58)" }}
       >
         <div aria-hidden className="pointer-events-none absolute -right-16 -top-20 -z-10 size-80 rounded-full bg-gold/40 blur-3xl" />
         <div aria-hidden className="pointer-events-none absolute -bottom-24 left-1/3 -z-10 size-72 rounded-full bg-rose/50 blur-3xl" />
 
         <div className="space-y-5">
-          <span className="inline-flex items-center gap-2 rounded-full border border-paper/20 bg-paper/10 px-3.5 py-1.5 text-xs tracking-wide text-paper/90">
+          <span className="inline-flex items-center gap-2 rounded-full border border-media-ink/20 bg-media-ink/10 px-3.5 py-1.5 text-xs tracking-wide text-media-ink/90">
             <Sparkles size={13} aria-hidden />
             Stage 1 · Birthday Reveal
           </span>
           <h2 className="font-display text-3xl leading-snug sm:text-4xl">
             For {meName} <span className="italic">&amp;</span> {partnerName}
           </h2>
-          <p className="max-w-xl text-base leading-relaxed text-paper/85">
+          <p className="max-w-xl text-base leading-relaxed text-media-ink/85">
             Welcome to our December 19 birthday chapter inside Our Little World.
           </p>
           <div className="pt-2">
@@ -222,7 +222,7 @@ export function BirthdayExperienceView({
               whileTap={reduce ? undefined : TAP}
               type="button"
               onClick={startJourney}
-              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-paper px-7 text-sm font-medium text-ink transition-colors hover:bg-blush"
+              className="inline-flex min-h-12 items-center gap-2 rounded-full bg-media-ink px-7 text-sm font-medium text-[#2b2124] transition-colors hover:bg-[#f1dcd8]"
             >
               {entered ? "Continue to Our Journey" : "Begin Our Journey"}
               <ArrowRight size={16} aria-hidden />

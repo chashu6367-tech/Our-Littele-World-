@@ -12,7 +12,7 @@ import type { HandwrittenLetterItem } from "@/types/handwritten";
 const MAX_DESCRIPTION = 20_000;
 
 type Supabase = ReturnType<typeof createClient>;
-const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors motion-reduce:transition-none focus:border-rose disabled:opacity-60";
+const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base transition-colors motion-reduce:transition-none focus:border-rose disabled:opacity-60";
 
 /** Validates a picked list: valid photos are kept, the first problem (if any) is reported. No photo-count limit. */
 export function pickPhotos(list: FileList | null): { files: File[]; problem: string } {
@@ -130,7 +130,7 @@ export function HandwrittenUploadForm({ worldId, meId, onDone, onCancel, onBusyC
             {files.map((f, i) => (
               <li key={`${f.name}-${i}`} className="flex min-h-11 items-center justify-between gap-3 rounded-2xl bg-cream px-4 text-sm">
                 <span className="break-all">{f.name}</span>
-                <button type="button" onClick={() => setFiles((l) => l.filter((_, j) => j !== i))} disabled={busy} aria-label={`Remove ${f.name}`} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-white"><X size={16} aria-hidden /></button>
+                <button type="button" onClick={() => setFiles((l) => l.filter((_, j) => j !== i))} disabled={busy} aria-label={`Remove ${f.name}`} className="grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface"><X size={16} aria-hidden /></button>
               </li>
             ))}
           </ul>

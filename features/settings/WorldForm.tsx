@@ -7,7 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { saveMessage } from "@/lib/auth/messages";
 import { checkRelationshipDate, checkWorldName, MAX_WORLD_NAME } from "@/lib/world/validate";
 
-const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
+const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
 type Errors = { name?: string; date?: string; form?: string };
 
 /**

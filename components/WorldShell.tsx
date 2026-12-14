@@ -9,6 +9,7 @@ import { CREATE_OPTIONS, NAV, type NavItem } from "@/lib/nav";
 import { CreateContext, DreamCreateContext, JournalCreateContext, LetterCreateContext, MemoryCreateContext, MilestoneCreateContext, PlaceCreateContext, SongCreateContext, SurpriseCreateContext } from "./CreateContext";
 import { Sheet } from "./Sheet";
 import { SignOutButton } from "./SignOutButton";
+import { ThemeToggleButton } from "./ThemeToggleButton";
 import { InstallBanner } from "./InstallPrompt";
 import { AppLockWatcher } from "@/features/lock/AppLockWatcher";
 
@@ -89,23 +90,29 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
           <Link href="/world/home" className="px-4 font-display text-xl leading-tight">Our Little World <span aria-hidden>❤️</span></Link>
           <nav aria-label="Main" className="mt-10 flex flex-col gap-1">{NAV.map((n) => <RailLink key={n.slug} n={n} active={isActive(n.slug)} />)}</nav>
           <p className="mt-auto px-4 pb-3 text-sm text-muted">{me}{partner && <> <span className="text-rose">&</span> {partner}</>}</p>
-          <SignOutButton />
+          <div className="flex items-center justify-between gap-2">
+            <SignOutButton />
+            <ThemeToggleButton />
+          </div>
           <motion.button whileTap={{ scale: 0.97 }} onClick={openCreate} className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink text-paper transition-colors hover:bg-rose"><Plus size={18} aria-hidden />Add to our world</motion.button>
         </aside>
 
         <main className="min-w-0 flex-1 px-5 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] md:px-10 md:pb-16 md:pt-12">
-          <header className="mb-8 flex items-center justify-between md:hidden">
+          <header className="mb-8 flex items-center justify-between gap-2 md:hidden">
             <span className="font-display text-lg">Our Little World <span aria-hidden>❤️</span></span>
-            <button onClick={() => setSheet("account")} aria-label="Account" className="grid size-11 place-items-center rounded-full bg-blush font-medium text-rose">{initial}</button>
+            <div className="flex items-center gap-2">
+              <ThemeToggleButton />
+              <button onClick={() => setSheet("account")} aria-label="Account" className="grid size-11 place-items-center rounded-full bg-blush font-medium text-rose">{initial}</button>
+            </div>
           </header>
           <InstallBanner />
           {children}
         </main>
 
-        <nav aria-label="Main" className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-sm items-center justify-between rounded-full bg-white/95 px-3 py-1.5 shadow-soft md:hidden">
+        <nav aria-label="Main" className="fixed inset-x-4 bottom-[max(1rem,env(safe-area-inset-bottom))] z-40 mx-auto flex max-w-sm items-center justify-between rounded-full border border-ink/10 bg-surface/95 px-3 py-1.5 shadow-soft backdrop-blur-md md:hidden">
           <BarLink n={bySlug("home")} active={isActive("home")} label="Home" />
           <BarLink n={bySlug("story")} active={isActive("story")} label="Story" />
-          <motion.button whileTap={{ scale: 0.92 }} onClick={openCreate} aria-label="Add to our world" className="-mt-6 grid size-12 place-items-center rounded-full bg-rose text-white shadow-soft"><Plus size={22} aria-hidden /></motion.button>
+          <motion.button whileTap={{ scale: 0.92 }} onClick={openCreate} aria-label="Add to our world" className="-mt-6 grid size-12 place-items-center rounded-full bg-rose text-media-ink shadow-soft"><Plus size={22} aria-hidden /></motion.button>
           <BarLink n={bySlug("memories")} active={isActive("memories")} label="Memories" />
           <BarLink n={bySlug("us")} active={isActive("us")} label="Us" />
         </nav>
@@ -115,7 +122,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
             {CREATE_OPTIONS.map((o) => (
               <motion.li key={o.label} variants={rise}>
                 <motion.button whileTap={{ scale: 0.98 }} onClick={() => (o.label === "Memory" ? openMemory() : o.label === "Dream" ? openDream() : o.label === "Place" ? openPlace() : o.label === "Song" ? openSong() : o.label === "Letter" ? openLetter() : o.label === "Journal" ? openJournal() : o.label === "Milestone" ? openMilestone() : o.label === "Surprise" ? openSurprise() : setNote(`Adding a ${o.label.toLowerCase()} isn't ready yet — it's coming soon.`))}
-                  className="flex min-h-16 w-full items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-white">
+                  className="flex min-h-16 w-full items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-surface">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blush text-rose"><o.icon size={20} aria-hidden /></span>
                   <span><span className="block font-medium">{o.label}</span><span className="block text-sm text-muted">{o.blurb}</span></span>
                 </motion.button>

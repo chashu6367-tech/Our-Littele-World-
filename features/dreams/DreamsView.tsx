@@ -140,7 +140,7 @@ export function DreamsView({ dreams, worldId, meId, partner }: { dreams: Dream[]
         <p className="mt-4 text-muted">“{deleting?.title}” will be removed from your world{deleting?.visibility === "shared" ? ", for both of you" : ""}.</p>
         <p role="alert" aria-live="polite" className="mt-3 min-h-5 text-sm text-rose">{deleting ? error : ""}</p>
         <div className="mt-3 flex items-center gap-3">
-          <button onClick={remove} disabled={!!busyId} className="min-h-12 rounded-full bg-rose px-8 text-white transition-colors hover:bg-ink disabled:opacity-60">{busyId ? "Deleting…" : "Delete dream"}</button>
+          <button onClick={remove} disabled={!!busyId} className="min-h-12 rounded-full bg-rose px-8 text-media-ink transition-colors hover:bg-ink hover:text-paper disabled:opacity-60">{busyId ? "Deleting…" : "Delete dream"}</button>
           <button onClick={() => setDeleting(null)} disabled={!!busyId} className="min-h-12 rounded-full px-5 text-muted hover:text-ink">Keep it</button>
         </div>
       </Sheet>

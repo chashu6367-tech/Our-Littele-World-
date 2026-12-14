@@ -7,7 +7,7 @@ import { createSurprise, softDeleteSurprise, updateSurprise } from "@/lib/data/s
 import type { SurpriseItem } from "@/types/surprises";
 
 const MAX_CONTENT = 20000;
-const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
+const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
 
 /** Formats an ISO timestamp into `YYYY-MM-DDTHH:mm` in Asia/Kolkata for `<input type="datetime-local">`. */
 function toLocalDateTimeInput(iso: string | null): string {

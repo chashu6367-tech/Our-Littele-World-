@@ -445,7 +445,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                 value={autoLockSeconds}
                 disabled={busy}
                 onChange={(e) => void handleAutoLockChange(Number(e.target.value))}
-                className="mt-1.5 min-h-11 w-full max-w-xs rounded-2xl border border-ink/15 bg-white px-4 text-sm transition-colors focus:border-rose disabled:opacity-60"
+                className="mt-1.5 min-h-11 w-full max-w-xs rounded-2xl border border-ink/15 bg-field px-4 text-sm transition-colors focus:border-rose disabled:opacity-60"
               >
                 {AUTO_LOCK_CHOICES.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -479,7 +479,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                     value={currentSecret}
                     onChange={(e) => setCurrentSecret(e.target.value)}
                     disabled={busy}
-                    className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base focus:border-rose"
+                    className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base focus:border-rose"
                   />
                 </div>
               )}
@@ -499,7 +499,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                       className={`min-h-11 rounded-full px-4 text-sm transition-colors ${
                         secretKind === kind
                           ? "bg-ink text-paper"
-                          : "border border-ink/15 bg-white text-ink hover:border-rose"
+                          : "border border-ink/15 bg-field text-ink hover:border-rose"
                       }`}
                     >
                       {kind === "pin" ? "PIN (4–12 digits)" : "Password (6+ characters)"}
@@ -520,7 +520,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                   value={secret}
                   onChange={(e) => setSecret(e.target.value)}
                   disabled={busy}
-                  className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base focus:border-rose"
+                  className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base focus:border-rose"
                 />
               </div>
 
@@ -536,7 +536,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                   value={confirmSecret}
                   onChange={(e) => setConfirmSecret(e.target.value)}
                   disabled={busy}
-                  className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base focus:border-rose"
+                  className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base focus:border-rose"
                 />
               </div>
 
@@ -550,7 +550,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                     value={autoLockSeconds}
                     disabled={busy}
                     onChange={(e) => setAutoLockSeconds(Number(e.target.value))}
-                    className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-white px-4 text-sm focus:border-rose"
+                    className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-field px-4 text-sm focus:border-rose"
                   >
                     {AUTO_LOCK_CHOICES.map((opt) => (
                       <option key={opt.value} value={opt.value}>
@@ -596,7 +596,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                   value={currentSecret}
                   onChange={(e) => setCurrentSecret(e.target.value)}
                   disabled={busy}
-                  className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base focus:border-rose"
+                  className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base focus:border-rose"
                 />
               </div>
               <div className="flex flex-wrap gap-2.5">
@@ -637,7 +637,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                   value={accountPassword}
                   onChange={(e) => setAccountPassword(e.target.value)}
                   disabled={busy}
-                  className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base focus:border-rose"
+                  className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base focus:border-rose"
                 />
               </div>
 
@@ -646,7 +646,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                   type="button"
                   onClick={() => setResetAction("replace")}
                   className={`min-h-11 rounded-full px-4 text-sm transition-colors ${
-                    resetAction === "replace" ? "bg-ink text-paper" : "border border-ink/15 bg-white text-ink"
+                    resetAction === "replace" ? "bg-ink text-paper" : "border border-ink/15 bg-field text-ink"
                   }`}
                 >
                   Set new PIN / password
@@ -655,7 +655,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                   type="button"
                   onClick={() => setResetAction("disable")}
                   className={`min-h-11 rounded-full px-4 text-sm transition-colors ${
-                    resetAction === "disable" ? "bg-ink text-paper" : "border border-ink/15 bg-white text-ink"
+                    resetAction === "disable" ? "bg-ink text-paper" : "border border-ink/15 bg-field text-ink"
                   }`}
                 >
                   Disable App Lock
@@ -677,7 +677,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                         className={`min-h-11 rounded-full px-4 text-sm transition-colors ${
                           secretKind === kind
                             ? "bg-ink text-paper"
-                            : "border border-ink/15 bg-white text-ink"
+                            : "border border-ink/15 bg-field text-ink"
                         }`}
                       >
                         {kind === "pin" ? "PIN" : "Password"}
@@ -696,7 +696,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                       value={secret}
                       onChange={(e) => setSecret(e.target.value)}
                       disabled={busy}
-                      className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base focus:border-rose"
+                      className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base focus:border-rose"
                     />
                   </div>
                   <div>
@@ -711,7 +711,7 @@ export function AppLockSection({ userId }: { userId: string }) {
                       value={confirmSecret}
                       onChange={(e) => setConfirmSecret(e.target.value)}
                       disabled={busy}
-                      className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base focus:border-rose"
+                      className="mt-1.5 min-h-11 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base focus:border-rose"
                     />
                   </div>
                 </>

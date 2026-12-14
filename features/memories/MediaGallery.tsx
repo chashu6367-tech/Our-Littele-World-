@@ -15,8 +15,8 @@ function Lightbox({ media, start, onClose }: { media: MemoryMediaItem[]; start: 
   const m = media[i];
   return (
     <motion.div role="dialog" aria-modal="true" aria-label="Photo viewer" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
-      className="fixed inset-0 z-[60] grid place-items-center bg-ink/95 p-4" onClick={onClose}>
-      <button autoFocus onClick={onClose} aria-label="Close" className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] grid size-11 place-items-center rounded-full bg-paper/10 text-paper"><X size={20} /></button>
+      className="fixed inset-0 z-[60] grid place-items-center bg-media-bg/95 p-4" onClick={onClose}>
+      <button autoFocus onClick={onClose} aria-label="Close" className="absolute right-4 top-[max(1rem,env(safe-area-inset-top))] grid size-11 place-items-center rounded-full bg-media-ink/10 text-media-ink"><X size={20} /></button>
       <div onClick={(e) => e.stopPropagation()} className="max-h-[85dvh] max-w-5xl">
         <AnimatePresence mode="wait">
           <motion.div key={m.id} initial={{ opacity: 0, scale: 0.98 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0 }} transition={{ duration: 0.2 }}>
@@ -26,9 +26,9 @@ function Lightbox({ media, start, onClose }: { media: MemoryMediaItem[]; start: 
         </AnimatePresence>
       </div>
       {media.length > 1 && (<>
-        <button onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Previous" className="absolute left-3 grid size-12 place-items-center rounded-full bg-paper/10 text-paper"><ChevronLeft /></button>
-        <button onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Next" className="absolute right-3 grid size-12 place-items-center rounded-full bg-paper/10 text-paper"><ChevronRight /></button>
-        <p className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] text-sm text-paper/70" aria-live="polite">{i + 1} / {media.length}</p>
+        <button onClick={(e) => { e.stopPropagation(); go(-1); }} aria-label="Previous" className="absolute left-3 grid size-12 place-items-center rounded-full bg-media-ink/10 text-media-ink"><ChevronLeft /></button>
+        <button onClick={(e) => { e.stopPropagation(); go(1); }} aria-label="Next" className="absolute right-3 grid size-12 place-items-center rounded-full bg-media-ink/10 text-media-ink"><ChevronRight /></button>
+        <p className="absolute bottom-[max(1rem,env(safe-area-inset-bottom))] text-sm text-media-ink/70" aria-live="polite">{i + 1} / {media.length}</p>
       </>)}
     </motion.div>
   );
@@ -40,7 +40,7 @@ export function MediaGallery({ media, title }: { media: MemoryMediaItem[]; title
   const tile = (m: MemoryMediaItem, i: number, cls: string) => (
     <button key={m.id} onClick={() => setOpen(i)} aria-label={`Open ${m.kind} ${i + 1} of ${media.length}`} className={`group relative overflow-hidden bg-cream ${cls}`}>
       {m.kind === "image" ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.thumbUrl ?? m.url} alt={i === 0 ? title : ""} loading={i === 0 ? "eager" : "lazy"} decoding="async" className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-        : <span className="grid size-full place-items-center bg-ink/80 text-paper"><Play size={28} aria-hidden /></span>}
+        : <span className="grid size-full place-items-center bg-media-bg/80 text-media-ink"><Play size={28} aria-hidden /></span>}
     </button>
   );
   return (

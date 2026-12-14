@@ -13,7 +13,7 @@ const VIS: { value: Visibility; icon: typeof Lock; label: string; hint: string }
   { value: "shared", icon: Users, label: "Shared", hint: "Both of you can read this." },
 ];
 const MAX_BODY = 20000;
-const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
+const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
 const ring = "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-rose";
 
 /** Create or edit a letter. world_id / created_by come from the server-derived session; the database rejects anything that doesn't match auth.uid() (RLS). */
@@ -57,7 +57,7 @@ export function LetterForm({ worldId, meId, letter, onDone, onCancel }: { worldI
         <legend className="mb-1 text-sm text-muted">Who can read this?</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {VIS.map((v) => (
-            <label key={v.value} className={`flex min-h-16 cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors ${ring} ${visibility === v.value ? "border-rose bg-blush/60" : "border-ink/15 bg-white"}`}>
+            <label key={v.value} className={`flex min-h-16 cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors ${ring} ${visibility === v.value ? "border-rose bg-blush/60" : "border-ink/15 bg-field"}`}>
               <input type="radio" name="visibility" value={v.value} checked={visibility === v.value} onChange={() => setVisibility(v.value)} className="sr-only" />
               <v.icon size={18} aria-hidden className="mt-0.5 shrink-0 text-rose" />
               <span><span className="block font-medium">{v.label}</span><span className="block text-sm text-muted">{v.hint}</span></span>

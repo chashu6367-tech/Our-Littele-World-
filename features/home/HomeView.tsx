@@ -53,7 +53,7 @@ export function HomeView({ ctx, preview }: { ctx: WorldContext; preview: HomePre
       <motion.article variants={rise} className="relative isolate min-h-60 overflow-hidden rounded-[2rem] border border-rose/15 bg-blush p-8 text-ink shadow-soft sm:min-h-72 sm:p-10">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src="/images/palace-card.jpg" alt="" aria-hidden decoding="async" className="pointer-events-none absolute inset-0 -z-20 size-full object-cover object-right" />
-        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: "linear-gradient(100deg, rgba(243,225,220,0.92) 0%, rgba(234,208,203,0.74) 44%, rgba(234,208,203,0.1) 100%)" }} />
+        <div aria-hidden className="pointer-events-none absolute inset-0 -z-10" style={{ background: "var(--home-card-scrim)" }} />
         <div className="flex min-h-44 flex-col justify-end sm:min-h-56">
           <h2 className="font-display text-3xl leading-snug sm:text-4xl">{viewer}{ctx.partner && <> <span className="italic text-rose">&</span> {ctx.partner.displayName}</>}</h2>
           <p className="mt-3 text-ink/80">{since ? `Together since ${since}` : "Your relationship date isn't set yet."}</p>

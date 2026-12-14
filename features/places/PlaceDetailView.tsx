@@ -60,7 +60,7 @@ export function PlaceDetailView({ place, worldId, meId }: { place: PlaceDetail; 
         <p className="mt-4 text-muted">“{place.name}” will be removed from your world{place.visibility === "shared" ? ", for both of you" : ""}.</p>
         <p role="alert" aria-live="polite" className="mt-3 min-h-5 text-sm text-rose">{error}</p>
         <div className="mt-3 flex items-center gap-3">
-          <button onClick={remove} disabled={busy} className="min-h-12 rounded-full bg-rose px-8 text-white transition-colors hover:bg-ink disabled:opacity-60">{busy ? "Deleting…" : "Delete place"}</button>
+          <button onClick={remove} disabled={busy} className="min-h-12 rounded-full bg-rose px-8 text-media-ink transition-colors hover:bg-ink hover:text-paper disabled:opacity-60">{busy ? "Deleting…" : "Delete place"}</button>
           <button onClick={() => setSheet(null)} disabled={busy} className="min-h-12 rounded-full px-5 text-muted hover:text-ink">Keep it</button>
         </div>
       </Sheet>

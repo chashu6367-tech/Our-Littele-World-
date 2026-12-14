@@ -13,7 +13,7 @@ const VIS: { value: Visibility; icon: typeof Lock; label: string; hint: string }
   { value: "shared", icon: Users, label: "Shared", hint: "Both of you can see this." },
   { value: "private", icon: Lock, label: "Only me", hint: "Only you can see this. Your partner won't see it, or know it exists." },
 ];
-const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
+const field = "min-h-12 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base transition-colors focus:border-rose disabled:opacity-60";
 const ring = "has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-rose";
 
 /**
@@ -110,7 +110,7 @@ export function PlaceForm({ worldId, meId, place, onDone, onCancel }: {
         <legend className="mb-1 text-sm text-muted">Have you been?</legend>
         <div className="grid grid-cols-2 gap-2">
           {([[true, MapPin, "We've been"], [false, Compass, "We hope to go"]] as const).map(([v, Icon, label]) => (
-            <label key={label} className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3 text-sm transition-colors ${ring} ${visited === v ? "border-rose bg-blush/60" : "border-ink/15 bg-white"}`}>
+            <label key={label} className={`flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-2xl border px-3 text-sm transition-colors ${ring} ${visited === v ? "border-rose bg-blush/60" : "border-ink/15 bg-field"}`}>
               <input type="radio" name="visited" checked={visited === v} onChange={() => setVisited(v)} className="sr-only" /><Icon size={16} aria-hidden />{label}
             </label>
           ))}
@@ -140,7 +140,7 @@ export function PlaceForm({ worldId, meId, place, onDone, onCancel }: {
         <legend className="mb-1 text-sm text-muted">Who can see this?</legend>
         <div className="grid gap-2 sm:grid-cols-2">
           {VIS.map((v) => (
-            <label key={v.value} className={`flex min-h-16 cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors ${ring} ${visibility === v.value ? "border-rose bg-blush/60" : "border-ink/15 bg-white"}`}>
+            <label key={v.value} className={`flex min-h-16 cursor-pointer items-start gap-3 rounded-2xl border p-3.5 transition-colors ${ring} ${visibility === v.value ? "border-rose bg-blush/60" : "border-ink/15 bg-field"}`}>
               <input type="radio" name="visibility" value={v.value} checked={visibility === v.value} onChange={() => setVisibility(v.value)} className="sr-only" />
               <v.icon size={18} aria-hidden className="mt-0.5 shrink-0 text-rose" />
               <span><span className="block font-medium">{v.label}</span><span className="block text-sm text-muted">{v.hint}</span></span>

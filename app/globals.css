@@ -2,11 +2,16 @@
 @theme static {
   --color-paper: #faf6f0;
   --color-cream: #f4ece1;
+  --color-surface: #ffffff;
+  --color-field: #ffffff;
   --color-ink: #2b2124;
   --color-muted: #7a6b6e;
   --color-rose: #a8485a;
   --color-blush: #f1dcd8;
   --color-gold: #b98f55;
+  --color-backdrop: rgb(43 33 36 / .4);
+  --color-media-bg: #171214;
+  --color-media-ink: #faf6f0;
   --radius-card: 1.5rem;
   --shadow-soft: 0 1px 2px rgb(43 33 36 / .04), 0 12px 32px -12px rgb(43 33 36 / .14);
 }
@@ -14,7 +19,41 @@
   --font-display: var(--font-fraunces), Georgia, serif;
   --font-sans: var(--font-inter), system-ui, sans-serif;
 }
+:root {
+  --surface-border: rgb(43 33 36 / .05);
+  --home-card-scrim: linear-gradient(100deg, rgba(243,225,220,0.92) 0%, rgba(234,208,203,0.74) 44%, rgba(234,208,203,0.1) 100%);
+}
+html[data-theme="dark"] {
+  --color-paper: #161214;
+  --color-cream: #211b1e;
+  --color-surface: #251e22;
+  --color-field: #1b1619;
+  --color-ink: #f3ebe6;
+  --color-muted: #b3a4a8;
+  --color-rose: #d97788;
+  --color-blush: #36242a;
+  --color-gold: #cfa368;
+  --color-backdrop: rgb(8 6 7 / .72);
+  --shadow-soft: 0 1px 2px rgb(0 0 0 / .35), 0 16px 36px -12px rgb(0 0 0 / .55);
+  --surface-border: rgb(243 235 230 / .09);
+  --home-card-scrim: linear-gradient(100deg, rgba(28,22,25,0.94) 0%, rgba(37,29,33,0.78) 46%, rgba(37,29,33,0.16) 100%);
+}
+html[data-theme="eye-care"] {
+  --color-paper: #f4ebd9;
+  --color-cream: #ebe0ca;
+  --color-surface: #faf3e5;
+  --color-field: #fcf7ed;
+  --color-ink: #3b2f28;
+  --color-muted: #76675b;
+  --color-rose: #9d4b58;
+  --color-blush: #ead7cd;
+  --color-gold: #a97f47;
+  --color-backdrop: rgb(59 47 40 / .42);
+  --shadow-soft: 0 1px 2px rgb(59 47 40 / .05), 0 12px 32px -12px rgb(59 47 40 / .14);
+  --surface-border: rgb(59 47 40 / .07);
+  --home-card-scrim: linear-gradient(100deg, rgba(244,235,217,0.93) 0%, rgba(235,221,199,0.76) 46%, rgba(235,221,199,0.12) 100%);
+}
 body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid var(--color-rose); outline-offset: 3px; border-radius: .5rem; }
-.surface { background: #fff; border-radius: var(--radius-card); box-shadow: var(--shadow-soft); border: 1px solid rgb(43 33 36 / .05); }
+.surface { background: var(--color-surface); border-radius: var(--radius-card); box-shadow: var(--shadow-soft); border: 1px solid var(--surface-border); }
 .eyebrow { font-size: .72rem; letter-spacing: .18em; text-transform: uppercase; color: var(--color-muted); }

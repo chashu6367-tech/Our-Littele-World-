@@ -37,12 +37,12 @@ export default function LoginPage() {
           <div>
             <label htmlFor="email" className="text-sm text-muted">Email</label>
             <input id="email" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} disabled={busy}
-              className="mt-1.5 min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors focus:border-rose disabled:opacity-60" />
+              className="mt-1.5 min-h-12 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base transition-colors focus:border-rose disabled:opacity-60" />
           </div>
           <div>
             <label htmlFor="password" className="text-sm text-muted">Password</label>
             <input id="password" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} disabled={busy}
-              className="mt-1.5 min-h-12 w-full rounded-2xl border border-ink/15 bg-white px-4 text-base transition-colors focus:border-rose disabled:opacity-60" />
+              className="mt-1.5 min-h-12 w-full rounded-2xl border border-ink/15 bg-field px-4 text-base transition-colors focus:border-rose disabled:opacity-60" />
           </div>
           <p role="alert" aria-live="polite" className="min-h-5 text-sm text-rose">{error}</p>
           <button type="submit" disabled={busy || !email || !password}
