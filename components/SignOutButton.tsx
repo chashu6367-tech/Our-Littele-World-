@@ -23,8 +23,8 @@ export function SignOutButton({ className = "" }: { className?: string }) {
   }
   return (
     <div>
-      <button onClick={signOut} disabled={busy} className={`flex min-h-11 items-center gap-3 rounded-full px-4 text-sm text-muted transition-colors hover:text-ink disabled:opacity-60 ${className}`}>
-        <LogOut size={18} aria-hidden />{busy ? "Signing out…" : "Sign out"}
+      <button onClick={signOut} disabled={busy} className={`inline-flex min-h-11 shrink-0 items-center gap-2 whitespace-nowrap rounded-full px-3 text-sm text-muted transition-colors hover:text-ink disabled:opacity-60 ${className}`}>
+        <LogOut size={18} aria-hidden className="shrink-0" /><span>{busy ? "Signing out…" : "Sign out"}</span>
       </button>
       <p role="alert" aria-live="polite" className={error ? "mt-1 max-w-xs px-4 text-sm text-rose" : "sr-only"}>{error}</p>
     </div>

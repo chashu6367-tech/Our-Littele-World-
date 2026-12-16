@@ -22,6 +22,27 @@
 :root {
   --surface-border: rgb(43 33 36 / .05);
   --home-card-scrim: linear-gradient(100deg, rgba(243,225,220,0.92) 0%, rgba(234,208,203,0.74) 44%, rgba(234,208,203,0.1) 100%);
+  --cal-birthday-bg: rgb(168 72 90 / .11);
+  --cal-birthday-border: rgb(168 72 90 / .25);
+  --cal-birthday-fg: #963c4d;
+  --cal-anniversary-bg: rgb(185 143 85 / .13);
+  --cal-anniversary-border: rgb(185 143 85 / .28);
+  --cal-anniversary-fg: #8f672e;
+  --cal-occasion-bg: rgb(138 106 168 / .12);
+  --cal-occasion-border: rgb(138 106 168 / .26);
+  --cal-occasion-fg: #6f4d8f;
+  --cal-trip-bg: rgb(78 134 176 / .12);
+  --cal-trip-border: rgb(78 134 176 / .26);
+  --cal-trip-fg: #366b94;
+  --cal-date-bg: rgb(201 116 86 / .13);
+  --cal-date-border: rgb(201 116 86 / .27);
+  --cal-date-fg: #a35035;
+  --cal-outing-bg: rgb(90 138 110 / .12);
+  --cal-outing-border: rgb(90 138 110 / .26);
+  --cal-outing-fg: #3f7053;
+  --cal-activity-bg: rgb(102 118 136 / .12);
+  --cal-activity-border: rgb(102 118 136 / .25);
+  --cal-activity-fg: #4d5e72;
 }
 html[data-theme="dark"] {
   --color-paper: #161214;
@@ -37,6 +58,27 @@ html[data-theme="dark"] {
   --shadow-soft: 0 1px 2px rgb(0 0 0 / .35), 0 16px 36px -12px rgb(0 0 0 / .55);
   --surface-border: rgb(243 235 230 / .09);
   --home-card-scrim: linear-gradient(100deg, rgba(28,22,25,0.94) 0%, rgba(37,29,33,0.78) 46%, rgba(37,29,33,0.16) 100%);
+  --cal-birthday-bg: rgb(217 119 136 / .16);
+  --cal-birthday-border: rgb(217 119 136 / .34);
+  --cal-birthday-fg: #f09aa8;
+  --cal-anniversary-bg: rgb(207 163 104 / .17);
+  --cal-anniversary-border: rgb(207 163 104 / .34);
+  --cal-anniversary-fg: #e2bc84;
+  --cal-occasion-bg: rgb(184 152 216 / .16);
+  --cal-occasion-border: rgb(184 152 216 / .32);
+  --cal-occasion-fg: #cfb4ec;
+  --cal-trip-bg: rgb(122 178 220 / .16);
+  --cal-trip-border: rgb(122 178 220 / .32);
+  --cal-trip-fg: #96c9ef;
+  --cal-date-bg: rgb(232 152 120 / .16);
+  --cal-date-border: rgb(232 152 120 / .33);
+  --cal-date-fg: #f2b298;
+  --cal-outing-bg: rgb(134 184 152 / .16);
+  --cal-outing-border: rgb(134 184 152 / .32);
+  --cal-outing-fg: #9cd0ae;
+  --cal-activity-bg: rgb(154 170 188 / .16);
+  --cal-activity-border: rgb(154 170 188 / .30);
+  --cal-activity-fg: #b8c8d9;
 }
 html[data-theme="eye-care"] {
   --color-paper: #f4ebd9;
@@ -52,6 +94,27 @@ html[data-theme="eye-care"] {
   --shadow-soft: 0 1px 2px rgb(59 47 40 / .05), 0 12px 32px -12px rgb(59 47 40 / .14);
   --surface-border: rgb(59 47 40 / .07);
   --home-card-scrim: linear-gradient(100deg, rgba(244,235,217,0.93) 0%, rgba(235,221,199,0.76) 46%, rgba(235,221,199,0.12) 100%);
+  --cal-birthday-bg: rgb(157 75 88 / .12);
+  --cal-birthday-border: rgb(157 75 88 / .26);
+  --cal-birthday-fg: #8c3d49;
+  --cal-anniversary-bg: rgb(169 127 71 / .14);
+  --cal-anniversary-border: rgb(169 127 71 / .28);
+  --cal-anniversary-fg: #825f2c;
+  --cal-occasion-bg: rgb(132 102 156 / .13);
+  --cal-occasion-border: rgb(132 102 156 / .26);
+  --cal-occasion-fg: #684882;
+  --cal-trip-bg: rgb(74 126 164 / .13);
+  --cal-trip-border: rgb(74 126 164 / .26);
+  --cal-trip-fg: #34658a;
+  --cal-date-bg: rgb(188 108 79 / .13);
+  --cal-date-border: rgb(188 108 79 / .27);
+  --cal-date-fg: #964a30;
+  --cal-outing-bg: rgb(86 130 103 / .13);
+  --cal-outing-border: rgb(86 130 103 / .26);
+  --cal-outing-fg: #3b694e;
+  --cal-activity-bg: rgb(98 112 126 / .13);
+  --cal-activity-border: rgb(98 112 126 / .25);
+  --cal-activity-fg: #4a5a6c;
 }
 body { background: var(--color-paper); color: var(--color-ink); font-family: var(--font-inter), system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 :focus-visible { outline: 2px solid var(--color-rose); outline-offset: 3px; border-radius: .5rem; }

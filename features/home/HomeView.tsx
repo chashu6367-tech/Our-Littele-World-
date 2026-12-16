@@ -9,7 +9,7 @@ import type { HomePreview, PreviewItem, WorldContext } from "@/types/world";
 
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.1 } } };
 const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
-const EXPLORE = ["letters", "surprises", "dreams", "places", "music", "journal", "settings"].map((s) => NAV.find((n) => n.slug === s)!);
+const EXPLORE = ["calendar", "letters", "surprises", "dreams", "places", "music", "journal", "settings"].map((s) => NAV.find((n) => n.slug === s)!);
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
 function Section({ id, title, items, empty, partner, href }: { id: string; title: string; items: PreviewItem[]; empty: string; partner: string; href?: (id: string) => string }) {

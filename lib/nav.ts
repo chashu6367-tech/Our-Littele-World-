@@ -1,4 +1,4 @@
-import { BookHeart, BookOpen, Camera, Compass, Gift, Home, Mail, MapPin, Music, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
+import { BookHeart, BookOpen, CalendarHeart, Camera, Compass, Gift, Home, Mail, MapPin, Music, Settings, Sparkles, Users, type LucideIcon } from "lucide-react";
 export interface NavItem { slug: string; label: string; icon: LucideIcon; blurb: string }
 export const NAV: NavItem[] = [
   { slug: "home", label: "Home", icon: Home, blurb: "Your shared home." },
@@ -10,6 +10,7 @@ export const NAV: NavItem[] = [
   { slug: "places", label: "Places", icon: MapPin, blurb: "Where you've been and where you'll go next." },
   { slug: "music", label: "Music", icon: Music, blurb: "The songs that sound like you two." },
   { slug: "journal", label: "Journal", icon: BookOpen, blurb: "Your own thoughts, shared or kept private." },
+  { slug: "calendar", label: "Calendar", icon: CalendarHeart, blurb: "Dates, trips and moments you're looking forward to." },
   { slug: "us", label: "Us", icon: Users, blurb: "The two of you, at a glance." },
   { slug: "settings", label: "Settings", icon: Settings, blurb: "Make the world yours." },
 ];
@@ -22,4 +23,5 @@ export const CREATE_OPTIONS = [
   { label: "Journal", icon: BookOpen, blurb: "Your own thoughts" },
   { label: "Milestone", icon: Compass, blurb: "A day worth marking" },
   { label: "Song", icon: Music, blurb: "Something that sounds like us" },
+  { label: "Event", icon: CalendarHeart, blurb: "An anniversary or upcoming plan" },
 ];

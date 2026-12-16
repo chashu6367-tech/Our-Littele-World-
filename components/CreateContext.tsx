@@ -27,3 +27,7 @@ export const useOpenJournalCreate = () => useContext(JournalCreateContext);
 /** Opens the new-surprise form directly (same sheet system). */
 export const SurpriseCreateContext = createContext<() => void>(() => {});
 export const useOpenSurpriseCreate = () => useContext(SurpriseCreateContext);
+
+/** Opens the new-calendar-event form directly (same sheet system). */
+export const CalendarCreateContext = createContext<() => void>(() => {});
+export const useOpenCalendarCreate = () => useContext(CalendarCreateContext);

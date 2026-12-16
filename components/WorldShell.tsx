@@ -6,7 +6,7 @@ import { useState } from "react";
 import { motion } from "motion/react";
 import { Plus, Settings } from "lucide-react";
 import { CREATE_OPTIONS, NAV, type NavItem } from "@/lib/nav";
-import { CreateContext, DreamCreateContext, JournalCreateContext, LetterCreateContext, MemoryCreateContext, MilestoneCreateContext, PlaceCreateContext, SongCreateContext, SurpriseCreateContext } from "./CreateContext";
+import { CalendarCreateContext, CreateContext, DreamCreateContext, JournalCreateContext, LetterCreateContext, MemoryCreateContext, MilestoneCreateContext, PlaceCreateContext, SongCreateContext, SurpriseCreateContext } from "./CreateContext";
 import { Sheet } from "./Sheet";
 import { SignOutButton } from "./SignOutButton";
 import { ThemeToggleButton } from "./ThemeToggleButton";
@@ -29,6 +29,7 @@ const LetterForm = dynamic(() => import("@/features/letters/LetterForm").then((m
 const JournalEntryForm = dynamic(() => import("@/features/journal/JournalEntryForm").then((m) => m.JournalEntryForm), { ssr: false, loading: FormLoading });
 const MilestoneForm = dynamic(() => import("@/features/story/MilestoneForm").then((m) => m.MilestoneForm), { ssr: false, loading: FormLoading });
 const SurpriseForm = dynamic(() => import("@/features/surprises/SurpriseForm").then((m) => m.SurpriseForm), { ssr: false, loading: FormLoading });
+const CalendarEventForm = dynamic(() => import("@/features/calendar/CalendarEventForm").then((m) => m.CalendarEventForm), { ssr: false, loading: FormLoading });
 
 const spring = { type: "spring", stiffness: 380, damping: 34 } as const;
 const stagger = { hidden: {}, show: { transition: { staggerChildren: 0.045 } } };
@@ -38,7 +39,7 @@ const bySlug = (s: string) => NAV.find((n) => n.slug === s)!;
 function RailLink({ n, active }: { n: NavItem; active: boolean }) {
   return (
     <Link href={`/world/${n.slug}`} prefetch={false} aria-current={active ? "page" : undefined}
-      className={`group relative flex min-h-11 items-center gap-3 rounded-full px-4 text-sm transition-colors ${active ? "text-rose" : "text-muted hover:text-ink"}`}>
+      className={`group relative flex min-h-11 shrink-0 items-center gap-3 rounded-full px-4 text-sm transition-colors ${active ? "text-rose" : "text-muted hover:text-ink"}`}>
       {active && <motion.span layoutId="rail-active" transition={spring} className="absolute inset-0 rounded-full bg-blush" />}
       <n.icon size={18} aria-hidden className="relative transition-transform duration-300 group-hover:translate-x-0.5" />
       <span className="relative">{n.label}</span>
@@ -60,7 +61,7 @@ function BarLink({ n, active, label }: { n: NavItem; active: boolean; label: str
 export function WorldShell({ me, meId, worldId, partner, worldName, children }: { me: string; meId: string; worldId: string; partner: string | null; worldName: string; children: React.ReactNode }) {
   const path = usePathname();
   const router = useRouter();
-  const [sheet, setSheet] = useState<null | "create" | "memory" | "dream" | "place" | "song" | "letter" | "journal" | "milestone" | "surprise" | "account">(null);
+  const [sheet, setSheet] = useState<null | "create" | "memory" | "dream" | "place" | "song" | "letter" | "journal" | "milestone" | "surprise" | "calendar" | "account">(null);
   const [note, setNote] = useState("");
   const isActive = (slug: string) => path === `/world/${slug}` || path.startsWith(`/world/${slug}/`);
   const openCreate = () => setSheet("create");
@@ -72,6 +73,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
   const openJournal = () => setSheet("journal");
   const openMilestone = () => setSheet("milestone");
   const openSurprise = () => setSheet("surprise");
+  const openCalendar = () => setSheet("calendar");
   const closeCreate = () => { setSheet(null); setNote(""); };
   const initial = me.trim().charAt(0).toUpperCase() || "•";   // no avatar images yet: initials only
   return (
@@ -84,17 +86,20 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
     <JournalCreateContext.Provider value={openJournal}>
     <MilestoneCreateContext.Provider value={openMilestone}>
     <SurpriseCreateContext.Provider value={openSurprise}>
+    <CalendarCreateContext.Provider value={openCalendar}>
       <AppLockWatcher userId={meId} />
       <div className="mx-auto flex min-h-dvh max-w-6xl">
-        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-5 py-9 md:flex">
-          <Link href="/world/home" className="px-4 font-display text-xl leading-tight">Our Little World <span aria-hidden>❤️</span></Link>
-          <nav aria-label="Main" className="mt-10 flex flex-col gap-1">{NAV.map((n) => <RailLink key={n.slug} n={n} active={isActive(n.slug)} />)}</nav>
-          <p className="mt-auto px-4 pb-3 text-sm text-muted">{me}{partner && <> <span className="text-rose">&</span> {partner}</>}</p>
-          <div className="flex items-center justify-between gap-2">
-            <SignOutButton />
-            <ThemeToggleButton />
+        <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-5 py-6 md:flex">
+          <Link href="/world/home" className="shrink-0 px-4 font-display text-xl leading-tight">Our Little World <span aria-hidden>❤️</span></Link>
+          <nav aria-label="Main" className="mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">{NAV.map((n) => <RailLink key={n.slug} n={n} active={isActive(n.slug)} />)}</nav>
+          <div className="shrink-0 pt-3">
+            <p className="px-4 pb-3 text-sm text-muted">{me}{partner && <> <span className="text-rose">&</span> {partner}</>}</p>
+            <div className="flex items-center justify-between gap-2">
+              <SignOutButton />
+              <ThemeToggleButton />
+            </div>
+            <motion.button whileTap={{ scale: 0.97 }} onClick={openCreate} className="mt-2 flex min-h-12 w-full items-center justify-center gap-2 rounded-full bg-ink text-paper transition-colors hover:bg-rose"><Plus size={18} aria-hidden />Add to our world</motion.button>
           </div>
-          <motion.button whileTap={{ scale: 0.97 }} onClick={openCreate} className="mt-2 flex min-h-12 items-center justify-center gap-2 rounded-full bg-ink text-paper transition-colors hover:bg-rose"><Plus size={18} aria-hidden />Add to our world</motion.button>
         </aside>
 
         <main className="min-w-0 flex-1 px-5 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] md:px-10 md:pb-16 md:pt-12">
@@ -121,7 +126,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
           <motion.ul variants={stagger} initial="hidden" animate="show" className="mt-5 grid gap-1 sm:grid-cols-2">
             {CREATE_OPTIONS.map((o) => (
               <motion.li key={o.label} variants={rise}>
-                <motion.button whileTap={{ scale: 0.98 }} onClick={() => (o.label === "Memory" ? openMemory() : o.label === "Dream" ? openDream() : o.label === "Place" ? openPlace() : o.label === "Song" ? openSong() : o.label === "Letter" ? openLetter() : o.label === "Journal" ? openJournal() : o.label === "Milestone" ? openMilestone() : o.label === "Surprise" ? openSurprise() : setNote(`Adding a ${o.label.toLowerCase()} isn't ready yet — it's coming soon.`))}
+                <motion.button whileTap={{ scale: 0.98 }} onClick={() => (o.label === "Memory" ? openMemory() : o.label === "Dream" ? openDream() : o.label === "Place" ? openPlace() : o.label === "Song" ? openSong() : o.label === "Letter" ? openLetter() : o.label === "Journal" ? openJournal() : o.label === "Milestone" ? openMilestone() : o.label === "Surprise" ? openSurprise() : o.label === "Event" ? openCalendar() : setNote(`Adding a ${o.label.toLowerCase()} isn't ready yet — it's coming soon.`))}
                   className="flex min-h-16 w-full items-center gap-4 rounded-2xl px-3 py-2.5 text-left transition-colors hover:bg-surface">
                   <span className="grid size-11 shrink-0 place-items-center rounded-full bg-blush text-rose"><o.icon size={20} aria-hidden /></span>
                   <span><span className="block font-medium">{o.label}</span><span className="block text-sm text-muted">{o.blurb}</span></span>
@@ -155,6 +160,9 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
         <Sheet open={sheet === "surprise"} onClose={() => setSheet(null)} title="New surprise">
           <SurpriseForm worldId={worldId} meId={meId} onCancel={() => setSheet(null)} onDone={() => { setSheet(null); router.push("/world/surprises"); router.refresh(); }} />
         </Sheet>
+        <Sheet open={sheet === "calendar"} onClose={() => setSheet(null)} title="New calendar moment">
+          <CalendarEventForm worldId={worldId} meId={meId} onCancel={() => setSheet(null)} onDone={() => { setSheet(null); router.push("/world/calendar"); router.refresh(); }} />
+        </Sheet>
         <Sheet open={sheet === "account"} onClose={() => setSheet(null)} title="Your account">
           <p className="mt-4 font-display text-xl">{me}{partner && <> <span className="italic text-rose">&</span> {partner}</>}</p>
           <p className="mt-1 text-sm text-muted">{worldName}</p>
@@ -164,6 +172,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
           <SignOutButton className="-ml-4" />
         </Sheet>
       </div>
+    </CalendarCreateContext.Provider>
     </SurpriseCreateContext.Provider>
     </MilestoneCreateContext.Provider>
     </JournalCreateContext.Provider>

@@ -23,9 +23,9 @@ export function ThemeToggleButton({ className = "" }: { className?: string }) {
       onClick={() => setTheme(nextMode)}
       aria-label={`Appearance: ${label}. Switch to ${nextLabel}`}
       title={`Appearance: ${label} (click for ${nextLabel})`}
-      className={`inline-flex min-h-11 items-center gap-1.5 rounded-full bg-blush px-3 text-xs font-medium text-rose transition-colors hover:bg-rose hover:text-media-ink ${className}`}
+      className={`inline-flex min-h-11 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full bg-blush px-2.5 text-xs font-medium text-rose transition-colors hover:bg-rose hover:text-media-ink ${className}`}
     >
-      <Icon size={15} aria-hidden />
+      <Icon size={15} aria-hidden className="shrink-0" />
       <span>{label}</span>
     </button>
   );
