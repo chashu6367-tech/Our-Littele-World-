@@ -1,0 +1,7 @@
+# Exclude private archival keepsake assets, staging exports, and raw PDFs from Vercel CLI deployments
+dev-assets
+dev-assets/
+staging
+staging/
+*.pdf
+compressed_YASHNA*.pdf

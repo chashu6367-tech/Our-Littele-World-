@@ -3,6 +3,7 @@ import Link from "next/link";
 import { motion } from "motion/react";
 import { BookOpen, Lock, Plus } from "lucide-react";
 import { useOpenJournalCreate } from "@/components/CreateContext";
+import { BookEntranceCard } from "@/features/keepsake/BookEntranceCard";
 import { fmtDate } from "@/lib/format";
 import type { JournalSummary } from "@/types/journal";
 
@@ -36,6 +37,10 @@ export function JournalView({ entries, truncated, partner }: { entries: JournalS
         </div>
         {entries.length > 0 && <motion.button whileTap={{ scale: 0.97 }} onClick={openNew} aria-label="New entry" className="flex min-h-12 shrink-0 items-center gap-2 rounded-full bg-ink px-5 text-paper transition-colors hover:bg-rose"><Plus size={18} aria-hidden /><span className="hidden sm:inline">New entry</span></motion.button>}
       </motion.header>
+
+      <motion.div variants={rise}>
+        <BookEntranceCard />
+      </motion.div>
 
       {entries.length === 0 ? (
         <motion.section variants={rise} aria-labelledby="empty" className="surface mx-auto max-w-lg px-8 py-14 text-center">
