@@ -1,11 +1,23 @@
-import { getWorldContext } from "@/lib/data/world";
+import { todayIst } from "@/lib/calendar/dates";
 import { getStory } from "@/lib/data/story";
-import { buildStory } from "@/lib/story/timeline";
+import { getWorldContext } from "@/lib/data/world";
 import { StoryView } from "@/features/story/StoryView";
 
 export default async function StoryPage() {
   const ctx = await getWorldContext();
-  const { entries, truncated } = await getStory(ctx.me.id);
-  const groups = buildStory(entries, new Date().toISOString().slice(0, 10)); // UTC calendar day, same as the Home "Coming up" preview
-  return <StoryView groups={groups} total={entries.length} truncated={truncated} worldId={ctx.world.id} meId={ctx.me.id} partner={ctx.partner?.displayName ?? "Your partner"} />;
+  const partner = ctx.partner?.displayName ?? "Your partner";
+  const { entries, truncated } = await getStory(ctx.me.id, partner, ctx.me.displayName);
+  return (
+    <StoryView
+      entries={entries}
+      today={todayIst()}
+      truncated={truncated}
+      worldId={ctx.world.id}
+      meId={ctx.me.id}
+      meName={ctx.me.displayName}
+      partner={partner}
+      worldName={ctx.world.name}
+      relationshipStartDate={ctx.world.relationshipStartDate}
+    />
+  );
 }
