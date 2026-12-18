@@ -11,7 +11,7 @@ import { fmtDate } from "@/lib/format";
 import { JournalEntryForm } from "./JournalEntryForm";
 import type { JournalDetail } from "@/types/journal";
 
-const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" as const } } };
 
 export function JournalDetailView({ entry, worldId, meId }: { entry: JournalDetail; worldId: string; meId: string }) {
   const router = useRouter();
@@ -29,7 +29,7 @@ export function JournalDetailView({ entry, worldId, meId }: { entry: JournalDeta
   }
 
   return (
-    <motion.article initial="hidden" animate="show" transition={{ staggerChildren: 0.1 }} className="mx-auto max-w-2xl space-y-8 pt-2">
+    <motion.article initial="hidden" animate="show" transition={{ staggerChildren: 0.03 }} className="mx-auto max-w-2xl space-y-8 pt-2">
       <motion.div variants={rise}><Link href="/world/journal" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors hover:text-ink"><ArrowLeft size={16} aria-hidden />All entries</Link></motion.div>
       <motion.header variants={rise}>
         <p className="text-sm text-muted"><time dateTime={entry.entryDate}>{fmtDate(entry.entryDate)}</time></p>

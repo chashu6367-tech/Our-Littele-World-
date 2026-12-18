@@ -44,11 +44,13 @@ export async function getMemories(meId: string): Promise<MemorySummary[]> {
 export async function getMemory(id: string, meId: string, partnerName: string): Promise<MemoryDetail | null> {
   if (!UUID.test(id)) return null;
   const supabase = await createClient();
-  const { data: m, error } = await supabase.from("memories").select("id, title, description, memory_date, location, visibility, created_by")
-    .eq("id", id).is("deleted_at", null).maybeSingle<MemRow>();
+  const [{ data: m, error }, { data: media }] = await Promise.all([
+    supabase.from("memories").select("id, title, description, memory_date, location, visibility, created_by")
+      .eq("id", id).is("deleted_at", null).maybeSingle<MemRow>(),
+    supabase.from("memory_media").select("id, memory_id, storage_path, thumb_path, media_type, file_name")
+      .eq("memory_id", id).is("deleted_at", null).order("created_at", { ascending: true }).returns<MediaRow[]>(),
+  ]);
   if (error || !m) return null;
-  const { data: media } = await supabase.from("memory_media").select("id, memory_id, storage_path, thumb_path, media_type, file_name")
-    .eq("memory_id", id).is("deleted_at", null).order("created_at", { ascending: true }).returns<MediaRow[]>();
   const paths = (media ?? []).flatMap((x) => (x.thumb_path ? [x.storage_path, x.thumb_path] : [x.storage_path]));
   const urls = await sign(supabase, paths);
   const byMe = m.created_by === meId;

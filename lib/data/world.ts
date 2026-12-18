@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getSessionUser } from "@/lib/supabase/server";
 import type { WorldContext } from "@/types/world";
 
 type ProfileRow = { id: string; display_name: string };
@@ -8,8 +8,7 @@ type WorldRow = { id: string; name: string; relationship_start_date: string | nu
 
 /** For the authenticated world area. Cached per server request; redirects defensively (middleware already guards). */
 export const getWorldContext = cache(async (): Promise<WorldContext> => {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([createClient(), getSessionUser()]);
   if (!user) redirect("/login");
   const { data: world, error } = await supabase.from("couple_worlds")
     .select("id, name, relationship_start_date, partner_one_id, partner_two_id").maybeSingle<WorldRow>();

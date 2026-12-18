@@ -1,16 +1,28 @@
 "use client";
-import Link from "next/link";
+
 import { Fragment, useState } from "react";
 import { motion } from "motion/react";
-import { ArrowRight, CalendarHeart, Camera, CheckCircle2, Compass, Heart, Mail, MapPin, Pencil, type LucideIcon } from "lucide-react";
+import {
+  ArrowRight,
+  CalendarHeart,
+  Camera,
+  CheckCircle2,
+  Compass,
+  Heart,
+  Mail,
+  MapPin,
+  Pencil,
+  type LucideIcon,
+} from "lucide-react";
+import { PrefetchLink } from "@/components/PrefetchLink";
 import { Sheet } from "@/components/Sheet";
 import { WorldForm } from "@/features/settings/WorldForm";
 import { fmtDate } from "@/lib/format";
 import type { UpcomingMilestone, UpcomingSourceKind } from "@/types/story";
 import type { RelationshipData } from "@/types/world";
 
-const list = { hidden: {}, show: { transition: { staggerChildren: 0.09 } } };
-const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const list = { hidden: {}, show: { transition: { staggerChildren: 0.03 } } };
+const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" as const } } };
 const KIND_META: Record<UpcomingSourceKind, { label: string; icon: LucideIcon }> = {
   milestone: { label: "Milestone", icon: Compass },
   memory: { label: "Memory", icon: Camera },
@@ -80,7 +92,7 @@ export function UsView({ data, milestones }: { data: RelationshipData; milestone
       <motion.section variants={rise} aria-labelledby="us-ahead">
         <div className="flex items-end justify-between gap-4">
           <h2 id="us-ahead" className="font-display text-2xl">Coming up together</h2>
-          <Link href="/world/story" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-rose">Our Story<ArrowRight size={14} aria-hidden /></Link>
+          <PrefetchLink href="/world/story" className="inline-flex min-h-11 items-center gap-1.5 text-sm text-muted transition-colors hover:text-rose">Our Story<ArrowRight size={14} aria-hidden /></PrefetchLink>
         </div>
         {milestones.length ? (
           <ul className="mt-3 divide-y divide-ink/10">
@@ -111,9 +123,9 @@ export function UsView({ data, milestones }: { data: RelationshipData; milestone
               return (
                 <li key={m.id}>
                   {m.href ? (
-                    <Link href={m.href} className="group flex min-h-11 items-start gap-4 py-4 transition-colors">
+                    <PrefetchLink href={m.href} className="group flex min-h-11 items-start gap-4 py-4 transition-colors">
                       {inner}
-                    </Link>
+                    </PrefetchLink>
                   ) : (
                     <div className="flex items-start gap-4 py-4">{inner}</div>
                   )}

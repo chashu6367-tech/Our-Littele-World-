@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { motion } from "motion/react";
 import { BookHeart, Camera, CheckCircle2, Compass, Lock, MapPin, Pencil, Plus, type LucideIcon } from "lucide-react";
+import { PrefetchLink } from "@/components/PrefetchLink";
 import { Sheet } from "@/components/Sheet";
 import { useOpenMilestoneCreate } from "@/components/CreateContext";
 import { fmtDate } from "@/lib/format";
@@ -11,8 +11,8 @@ import { MilestoneForm } from "./MilestoneForm";
 import type { StoryGroups } from "@/lib/story/timeline";
 import type { StoryEntry, StoryKind } from "@/types/story";
 
-const list = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
-const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const list = { hidden: {}, show: { transition: { staggerChildren: 0.02 } } };
+const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" as const } } };
 const KIND: Record<StoryKind, { label: string; icon: LucideIcon }> = {
   milestone: { label: "Milestone", icon: Compass }, memory: { label: "Memory", icon: Camera },
   dream: { label: "Dream completed", icon: CheckCircle2 }, place: { label: "Place", icon: MapPin },
@@ -36,7 +36,7 @@ function Entry({ e, partner, onEdit }: { e: StoryEntry; partner: string; onEdit:
     <motion.li variants={rise} className="relative">
       <span aria-hidden className="absolute -left-[1.85rem] top-6 size-2.5 rounded-full bg-rose ring-4 ring-paper" />
       {e.href
-        ? <Link href={e.href} className="surface block min-h-11 p-5 transition-shadow hover:shadow-soft">{body}</Link>
+        ? <PrefetchLink href={e.href} className="surface block min-h-11 p-5 transition-shadow hover:shadow-soft">{body}</PrefetchLink>
         : <div className="surface p-5">{body}
             {e.byMe && <button onClick={() => onEdit(e)} aria-label={`Edit ${e.title}`} className="-ml-2 mt-3 flex min-h-11 items-center gap-2 rounded-full px-4 text-sm text-muted transition-colors hover:text-ink"><Pencil size={15} aria-hidden />Edit</button>}
           </div>}

@@ -1,18 +1,19 @@
 "use client";
-import Link from "next/link";
+
 import { motion } from "motion/react";
 import { Camera, Film, Lock, MapPin, Plus } from "lucide-react";
 import { useOpenMemoryCreate } from "@/components/CreateContext";
+import { PrefetchLink } from "@/components/PrefetchLink";
 import { fmtDate } from "@/lib/format";
 import type { MemorySummary } from "@/types/memories";
 
-const list = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
-const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const list = { hidden: {}, show: { transition: { staggerChildren: 0.02 } } };
+const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" as const } } };
 
 function Card({ m, partner, feature }: { m: MemorySummary; partner: string; feature: boolean }) {
   return (
     <motion.li variants={rise} className={feature ? "sm:col-span-2" : ""}>
-      <Link href={`/world/memories/${m.id}`} prefetch={false} className="group block">
+      <PrefetchLink href={`/world/memories/${m.id}`} className="group block">
         <div className={`relative overflow-hidden rounded-[1.5rem] bg-cream shadow-soft ${feature ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]"}`}>
           {m.cover ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={m.cover} alt="" loading={feature ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
             : <span className="grid size-full place-items-center bg-gradient-to-br from-blush to-cream text-rose/60">{m.mediaCount ? <Film size={32} aria-hidden /> : <Camera size={32} aria-hidden />}</span>}
@@ -24,7 +25,7 @@ function Card({ m, partner, feature }: { m: MemorySummary; partner: string; feat
           {m.location && <span className="flex items-center gap-1"><MapPin size={12} aria-hidden />{m.location}</span>}
           {!m.byMe && <span>from {partner}</span>}
         </p>
-      </Link>
+      </PrefetchLink>
     </motion.li>
   );
 }

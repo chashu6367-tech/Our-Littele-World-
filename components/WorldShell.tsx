@@ -1,4 +1,5 @@
 "use client";
+
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
@@ -7,6 +8,7 @@ import { motion } from "motion/react";
 import { Plus, Settings } from "lucide-react";
 import { CREATE_OPTIONS, NAV, type NavItem } from "@/lib/nav";
 import { CalendarCreateContext, CreateContext, DreamCreateContext, JournalCreateContext, LetterCreateContext, MemoryCreateContext, MilestoneCreateContext, PlaceCreateContext, SongCreateContext, SurpriseCreateContext } from "./CreateContext";
+import { PrefetchLink } from "./PrefetchLink";
 import { Sheet } from "./Sheet";
 import { SignOutButton } from "./SignOutButton";
 import { ThemeToggleButton } from "./ThemeToggleButton";
@@ -38,23 +40,23 @@ const bySlug = (s: string) => NAV.find((n) => n.slug === s)!;
 
 function RailLink({ n, active }: { n: NavItem; active: boolean }) {
   return (
-    <Link href={`/world/${n.slug}`} prefetch={false} aria-current={active ? "page" : undefined}
+    <PrefetchLink href={`/world/${n.slug}`} aria-current={active ? "page" : undefined}
       className={`group relative flex min-h-11 shrink-0 items-center gap-3 rounded-full px-4 text-sm transition-colors ${active ? "text-rose" : "text-muted hover:text-ink"}`}>
       {active && <motion.span layoutId="rail-active" transition={spring} className="absolute inset-0 rounded-full bg-blush" />}
       <n.icon size={18} aria-hidden className="relative transition-transform duration-300 group-hover:translate-x-0.5" />
       <span className="relative">{n.label}</span>
       {active && <span aria-hidden className="relative ml-auto size-1.5 rounded-full bg-rose" />}
-    </Link>
+    </PrefetchLink>
   );
 }
 
 function BarLink({ n, active, label }: { n: NavItem; active: boolean; label: string }) {
   return (
-    <Link href={`/world/${n.slug}`} prefetch={false} aria-current={active ? "page" : undefined}
+    <PrefetchLink href={`/world/${n.slug}`} aria-current={active ? "page" : undefined}
       className={`relative flex min-h-12 min-w-12 flex-col items-center justify-center gap-0.5 rounded-full px-2 text-[0.65rem] transition-colors ${active ? "text-rose" : "text-muted"}`}>
       <n.icon size={20} aria-hidden />{label}
       {active && <motion.span layoutId="bar-dot" transition={spring} aria-hidden className="absolute bottom-0 size-1 rounded-full bg-rose" />}
-    </Link>
+    </PrefetchLink>
   );
 }
 
@@ -90,7 +92,7 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
       <AppLockWatcher userId={meId} />
       <div className="mx-auto flex min-h-dvh max-w-6xl">
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-5 py-6 md:flex">
-          <Link href="/world/home" className="shrink-0 px-4 font-display text-xl leading-tight">Our Little World <span aria-hidden>❤️</span></Link>
+          <PrefetchLink href="/world/home" className="shrink-0 px-4 font-display text-xl leading-tight">Our Little World <span aria-hidden>❤️</span></PrefetchLink>
           <nav aria-label="Main" className="mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">{NAV.map((n) => <RailLink key={n.slug} n={n} active={isActive(n.slug)} />)}</nav>
           <div className="shrink-0 pt-3">
             <p className="px-4 pb-3 text-sm text-muted">{me}{partner && <> <span className="text-rose">&</span> {partner}</>}</p>

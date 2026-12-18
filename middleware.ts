@@ -32,18 +32,16 @@ export async function middleware(request: NextRequest) {
   if (!user) return path === "/login" ? sealed(response) : go("/login");
   if (path === "/login") return go("/world/home");
 
-  // RLS returns only a world this user belongs to. `error` (network/database failure) is NOT the same as "no row".
-  const { data: world, error } = await supabase.from("couple_worlds").select("id").limit(1).maybeSingle();
+  // Run world membership and app lock checks concurrently once user.id is verified.
+  const [{ data: world, error }, { data: lockRow, error: lockErr }] = await Promise.all([
+    supabase.from("couple_worlds").select("id").limit(1).maybeSingle(),
+    supabase.from("app_locks").select("enabled").eq("user_id", user.id).maybeSingle(),
+  ]);
   if (error) return path === "/welcome" ? sealed(response) : go("/welcome"); // /welcome re-checks and shows a retryable error
   if ((path.startsWith("/world") || path === "/lock") && !world) return go("/welcome");
   if (path === "/welcome" && world) return go("/world/home");
 
   if (world) {
-    const { data: lockRow, error: lockErr } = await supabase
-      .from("app_locks")
-      .select("enabled")
-      .eq("user_id", user.id)
-      .maybeSingle();
     if (lockErr) return path === "/lock" ? sealed(response) : go("/lock");
     if (lockRow?.enabled) {
       const lockToken = request.cookies.get(LOCK_COOKIE_NAME)?.value;

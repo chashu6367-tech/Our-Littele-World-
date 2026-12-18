@@ -1,14 +1,15 @@
 "use client";
-import Link from "next/link";
+
 import { motion } from "motion/react";
 import { Lock, Plus } from "lucide-react";
+import { PrefetchLink } from "@/components/PrefetchLink";
 import { useOpenCreate } from "@/components/CreateContext";
 import { NAV } from "@/lib/nav";
 import { BirthdayEntranceCard } from "@/features/birthday/BirthdayEntranceCard";
 import type { HomePreview, PreviewItem, WorldContext } from "@/types/world";
 
-const list = { hidden: {}, show: { transition: { staggerChildren: 0.1 } } };
-const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const list = { hidden: {}, show: { transition: { staggerChildren: 0.03 } } };
+const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" as const } } };
 const EXPLORE = ["calendar", "letters", "surprises", "dreams", "places", "music", "journal", "settings"].map((s) => NAV.find((n) => n.slug === s)!);
 const fmt = (d: string) => new Date(d).toLocaleDateString("en-US", { dateStyle: "medium", timeZone: "UTC" });
 
@@ -21,7 +22,7 @@ function Section({ id, title, items, empty, partner, href }: { id: string; title
           {items.map((i) => (
             <li key={i.id} className="flex items-center justify-between gap-4 py-4">
               <div className="min-w-0">
-                {href ? <Link href={href(i.id)} className="block truncate hover:text-rose">{i.title}</Link> : <p className="truncate">{i.title}</p>}
+                {href ? <PrefetchLink href={href(i.id)} className="block truncate hover:text-rose">{i.title}</PrefetchLink> : <p className="truncate">{i.title}</p>}
                 <p className="mt-1 flex items-center gap-1.5 text-xs text-muted">
                   {i.byMe ? "You" : partner}{i.date && <> · {fmt(i.date)}</>}
                   {i.visibility === "private" && <span className="flex items-center gap-1 text-gold"><Lock size={11} aria-hidden />Only you</span>}
@@ -45,7 +46,7 @@ export function HomeView({ ctx, preview }: { ctx: WorldContext; preview: HomePre
   return (
     <motion.div variants={list} initial="hidden" animate="show" className="mx-auto max-w-4xl space-y-14 pt-2">
       <motion.header variants={rise}>
-        <p className="eyebrow">{ctx.world.name}</p>
+        <p className="eyebrow !text-rose">&quot;YASHNA&quot;</p>
         <h1 className="mt-3 font-display text-4xl leading-tight sm:text-5xl">Welcome back, <span className="italic text-rose">{greetingName}</span>.</h1>
         <p className="mt-3 text-lg text-muted">Your little world is waiting.</p>
       </motion.header>
@@ -83,7 +84,7 @@ export function HomeView({ ctx, preview }: { ctx: WorldContext; preview: HomePre
         <h2 className="eyebrow">Explore</h2>
         <ul className="mt-3 flex flex-wrap gap-2.5">
           {EXPLORE.map((n) => (
-            <li key={n.slug}><Link href={`/world/${n.slug}`} className="flex min-h-11 items-center gap-2 rounded-full border border-gold/30 px-4 text-sm"><n.icon size={15} aria-hidden className="text-gold" />{n.label}</Link></li>
+            <li key={n.slug}><PrefetchLink href={`/world/${n.slug}`} className="flex min-h-11 items-center gap-2 rounded-full border border-gold/30 px-4 text-sm"><n.icon size={15} aria-hidden className="text-gold" />{n.label}</PrefetchLink></li>
           ))}
         </ul>
       </motion.nav>

@@ -8,11 +8,12 @@ export interface StoryEntry {
   /** Milestones only (used by the edit form). */
   description: string | null;
   visibility: Visibility; byMe: boolean;
-  /** Detail page for the source item, when one exists. Milestones are edited in place. */
+  /** Detail page for the source item, when one exists. */
   href: string | null;
 }
 export interface StoryData { entries: StoryEntry[]; truncated: boolean }
 export interface Milestone { id: string; title: string; description: string | null; date: string; visibility: Visibility }
+export interface MilestoneDetail extends Milestone { byMe: boolean; creatorName: string }
 export type UpcomingSourceKind = StoryKind | "letter" | "handwritten" | "anniversary";
 
 /** A shared milestone ahead or an upcoming anniversary of a shared moment, for the Us page. */

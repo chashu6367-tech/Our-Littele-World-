@@ -1,8 +1,10 @@
+import { cache } from "react";
 import { createServerClient } from "@supabase/ssr";
 import { cookies } from "next/headers";
 import { supabaseEnv } from "./env";
-/** Server client bound to the caller's session cookies (so RLS sees the real user). */
-export async function createClient() {
+
+/** Server client bound to the caller's session cookies (reused across loaders in a single request). */
+export const createClient = cache(async () => {
   const store = await cookies();
   const { url, key } = supabaseEnv();
   return createServerClient(url, key, {
@@ -13,4 +15,11 @@ export async function createClient() {
       },
     },
   });
-}
+});
+
+/** Deduplicated auth.getUser() per server request so layout, context, and loaders never verify the session multiple times. */
+export const getSessionUser = cache(async () => {
+  const supabase = await createClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  return user;
+});

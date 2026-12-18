@@ -1,19 +1,20 @@
 "use client";
-import Link from "next/link";
+
 import { motion } from "motion/react";
 import { Lock, Mail, Plus } from "lucide-react";
+import { PrefetchLink } from "@/components/PrefetchLink";
 import { useOpenLetterCreate } from "@/components/CreateContext";
 import { fmtWritten } from "@/lib/format";
 import { LettersTabs } from "./LettersTabs";
 import type { LetterSummary } from "@/types/letters";
 
-const list = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
-const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const list = { hidden: {}, show: { transition: { staggerChildren: 0.02 } } };
+const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" as const } } };
 
 function LetterCard({ l, partner }: { l: LetterSummary; partner: string }) {
   return (
     <motion.li variants={rise}>
-      <Link href={`/world/letters/${l.id}`} className="surface flex min-h-11 flex-col p-6 transition-shadow hover:shadow-soft">
+      <PrefetchLink href={`/world/letters/${l.id}`} className="surface flex min-h-11 flex-col p-6 transition-shadow hover:shadow-soft">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <time dateTime={l.writtenAt} suppressHydrationWarning>{fmtWritten(l.writtenAt)}</time>
           <span aria-hidden>·</span><span>{l.byMe ? "from you" : `from ${partner}`}</span>
@@ -21,7 +22,7 @@ function LetterCard({ l, partner }: { l: LetterSummary; partner: string }) {
         </div>
         <h2 className="mt-3 break-words font-display text-2xl leading-snug">{l.title}</h2>
         <p className="mt-2 line-clamp-3 break-words text-muted">{l.excerpt}</p>
-      </Link>
+      </PrefetchLink>
     </motion.li>
   );
 }

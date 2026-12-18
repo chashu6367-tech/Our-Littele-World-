@@ -1,14 +1,15 @@
 "use client";
-import Link from "next/link";
+
 import { useState } from "react";
 import { motion } from "motion/react";
 import { Compass, Lock, MapPin, Plus } from "lucide-react";
+import { PrefetchLink } from "@/components/PrefetchLink";
 import { useOpenPlaceCreate } from "@/components/CreateContext";
 import { fmtDate } from "@/lib/format";
 import type { PlaceSummary } from "@/types/places";
 
-const list = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
-const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const list = { hidden: {}, show: { transition: { staggerChildren: 0.02 } } };
+const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" as const } } };
 type Filter = "all" | "visited" | "planned";
 
 export function StatusChip({ visited, className = "" }: { visited: boolean; className?: string }) {
@@ -19,7 +20,7 @@ export function StatusChip({ visited, className = "" }: { visited: boolean; clas
 function Card({ p, partner, feature }: { p: PlaceSummary; partner: string; feature: boolean }) {
   return (
     <motion.li variants={rise} layout className={feature ? "sm:col-span-2" : ""}>
-      <Link href={`/world/places/${p.id}`} className="group block">
+      <PrefetchLink href={`/world/places/${p.id}`} className="group block">
         <div className={`relative overflow-hidden rounded-[1.5rem] shadow-soft ${feature ? "aspect-[4/3] sm:aspect-[2/1]" : "aspect-[4/3]"} ${p.visited ? "bg-cream" : "bg-blush/50 ring-1 ring-inset ring-rose/20"}`}>
           {p.cover ? /* eslint-disable-next-line @next/next/no-img-element */ <img src={p.cover} alt="" loading={feature ? "eager" : "lazy"} className="size-full object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
             : <span className={`grid size-full place-items-center bg-gradient-to-br from-blush to-cream ${p.visited ? "text-rose/60" : "text-gold/70"}`}>{p.visited ? <MapPin size={34} aria-hidden /> : <Compass size={34} aria-hidden />}</span>}
@@ -32,7 +33,7 @@ function Card({ p, partner, feature }: { p: PlaceSummary; partner: string; featu
           {p.visited && p.visitDate && <span>{fmtDate(p.visitDate)}</span>}
           {!p.byMe && <span>from {partner}</span>}
         </p>
-      </Link>
+      </PrefetchLink>
     </motion.li>
   );
 }

@@ -1,9 +1,10 @@
 import { createClient } from "@/lib/supabase/server";
 import { buildUpcomingList, type AnniversaryCandidate } from "@/lib/story/upcoming";
-import type { StoryData, StoryEntry, UpcomingMilestone } from "@/types/story";
+import type { MilestoneDetail, StoryData, StoryEntry, UpcomingMilestone } from "@/types/story";
 import type { Visibility } from "@/types/world";
 
 const CAP = 200;
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 type Base = { id: string; title: string; visibility: Visibility; created_by: string };
 
 /**
@@ -26,7 +27,7 @@ export async function getStory(meId: string): Promise<StoryData> {
   if (ms.error || mem.error || dr.error || pl.error) throw new Error("Our Story could not be loaded"); // -> friendly retryable error page
   const by = (r: { created_by: string }) => r.created_by === meId;
   const entries: StoryEntry[] = [
-    ...(ms.data ?? []).map((r): StoryEntry => ({ key: `m-${r.id}`, kind: "milestone", id: r.id, title: r.title, date: r.milestone_date, description: r.description, visibility: r.visibility, byMe: by(r), href: null })),
+    ...(ms.data ?? []).map((r): StoryEntry => ({ key: `m-${r.id}`, kind: "milestone", id: r.id, title: r.title, date: r.milestone_date, description: r.description, visibility: r.visibility, byMe: by(r), href: `/world/story/${r.id}` })),
     ...(mem.data ?? []).map((r): StoryEntry => ({ key: `e-${r.id}`, kind: "memory", id: r.id, title: r.title, date: r.memory_date, description: null, visibility: r.visibility, byMe: by(r), href: `/world/memories/${r.id}` })),
     // completed_at is a moment in time; like the Dreams page, its calendar date is shown in UTC.
     ...(dr.data ?? []).map((r): StoryEntry => ({ key: `d-${r.id}`, kind: "dream", id: r.id, title: r.title, date: r.completed_at.slice(0, 10), description: null, visibility: r.visibility, byMe: by(r), href: "/world/dreams" })),
@@ -97,7 +98,7 @@ export async function getUpcomingMilestones(
       description: r.description,
       originDate: r.milestone_date,
       byMe: byMe(r),
-      href: "/world/story",
+      href: `/world/story/${r.id}`,
     })),
     ...(mem.data ?? []).map((r): AnniversaryCandidate => ({
       id: r.id,
@@ -155,4 +156,34 @@ export async function getUpcomingMilestones(
   }));
 
   return buildUpcomingList(future, candidates, today, limit);
+}
+
+/**
+ * Fetches one milestone by ID under caller RLS (own rows + partner's shared rows).
+ * Returns null for missing, private-to-partner, or malformed IDs so the page returns notFound().
+ */
+export async function getMilestone(
+  id: string,
+  meId: string,
+  partnerName: string,
+  myName: string,
+): Promise<MilestoneDetail | null> {
+  if (!UUID.test(id)) return null;
+  const supabase = await createClient();
+  const { data, error } = await supabase
+    .from("milestones")
+    .select("id, title, description, milestone_date, visibility, created_by")
+    .eq("id", id)
+    .maybeSingle<Base & { description: string | null; milestone_date: string }>();
+  if (error) throw new Error("Milestone could not be loaded");
+  if (!data) return null;
+  return {
+    id: data.id,
+    title: data.title,
+    description: data.description,
+    date: data.milestone_date,
+    visibility: data.visibility,
+    byMe: data.created_by === meId,
+    creatorName: data.created_by === meId ? myName : partnerName,
+  };
 }

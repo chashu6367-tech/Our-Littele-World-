@@ -1,19 +1,20 @@
 "use client";
-import Link from "next/link";
+
 import { motion } from "motion/react";
 import { BookOpen, Lock, Plus } from "lucide-react";
+import { PrefetchLink } from "@/components/PrefetchLink";
 import { useOpenJournalCreate } from "@/components/CreateContext";
 import { BookEntranceCard } from "@/features/keepsake/BookEntranceCard";
 import { fmtDate } from "@/lib/format";
 import type { JournalSummary } from "@/types/journal";
 
-const list = { hidden: {}, show: { transition: { staggerChildren: 0.07 } } };
-const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const list = { hidden: {}, show: { transition: { staggerChildren: 0.02 } } };
+const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" as const } } };
 
 function EntryCard({ e, partner }: { e: JournalSummary; partner: string }) {
   return (
     <motion.li variants={rise}>
-      <Link href={`/world/journal/${e.id}`} className="surface flex min-h-11 flex-col p-6 transition-shadow hover:shadow-soft">
+      <PrefetchLink href={`/world/journal/${e.id}`} className="surface flex min-h-11 flex-col p-6 transition-shadow hover:shadow-soft">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
           <time dateTime={e.entryDate}>{fmtDate(e.entryDate)}</time>
           <span aria-hidden>·</span><span>{e.byMe ? "from you" : `from ${partner}`}</span>
@@ -21,12 +22,22 @@ function EntryCard({ e, partner }: { e: JournalSummary; partner: string }) {
         </div>
         {e.title ? <h2 className="mt-3 break-words font-display text-2xl leading-snug">{e.title}</h2> : <h2 className="mt-3 font-display text-2xl italic leading-snug text-muted">Untitled entry</h2>}
         <p className="mt-2 line-clamp-3 break-words text-muted">{e.excerpt}</p>
-      </Link>
+      </PrefetchLink>
     </motion.li>
   );
 }
 
-export function JournalView({ entries, truncated, partner }: { entries: JournalSummary[]; truncated: boolean; partner: string }) {
+export function JournalView({
+  entries,
+  truncated,
+  partner,
+  bookCoverUrl = null,
+}: {
+  entries: JournalSummary[];
+  truncated: boolean;
+  partner: string;
+  bookCoverUrl?: string | null;
+}) {
   const openNew = useOpenJournalCreate();
   return (
     <motion.div variants={list} initial="hidden" animate="show" className="mx-auto max-w-3xl space-y-10 pt-2">
@@ -39,7 +50,7 @@ export function JournalView({ entries, truncated, partner }: { entries: JournalS
       </motion.header>
 
       <motion.div variants={rise}>
-        <BookEntranceCard />
+        <BookEntranceCard coverUrl={bookCoverUrl} />
       </motion.div>
 
       {entries.length === 0 ? (

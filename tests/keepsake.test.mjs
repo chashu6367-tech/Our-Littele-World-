@@ -17,6 +17,7 @@ import {
 import {
   canServeLocalDevKeepsake,
   getKeepsakeBook,
+  getKeepsakeCoverUrl,
   KEEPSAKE_SIGNED_URL_SECONDS,
   refreshKeepsakeBookUrls,
   resolveLocalDevKeepsakeFile,
@@ -551,4 +552,43 @@ test("refreshKeepsakeBookUrls and getKeepsakeBook use 600s TTL and proactive ref
     expiresInSeconds: 600,
   });
   assert.deepEqual(signedTtls, [600, 600]);
+});
+
+test("getKeepsakeCoverUrl signs only page 1 with 600s TTL and fails safely to null", async () => {
+  const worldId = "da6ee72b-0b39-4b9d-8e28-f42f5494faec";
+  const signedCalls = [];
+  const fakeClient = {
+    from(table) {
+      if (table === "keepsake_book_pages") {
+        return {
+          select() { return this; },
+          eq() { return this; },
+          async maybeSingle() {
+            return { data: { storage_path: `${worldId}/book-1/page-01.webp` }, error: null };
+          },
+        };
+      }
+      throw new Error(`Unexpected table ${table}`);
+    },
+    storage: {
+      from() {
+        return {
+          async createSignedUrls(paths, ttlSeconds) {
+            signedCalls.push({ paths, ttlSeconds });
+            return {
+              data: paths.map((p) => ({ path: p, signedUrl: "https://signed.example/cover-01" })),
+              error: null,
+            };
+          },
+        };
+      },
+    },
+  };
+
+  assert.equal(await getKeepsakeCoverUrl(fakeClient, "../bad-slug", worldId), null);
+  const coverUrl = await getKeepsakeCoverUrl(fakeClient, "the-way-she-saw-me", worldId);
+  assert.equal(coverUrl, "https://signed.example/cover-01");
+  assert.deepEqual(signedCalls, [
+    { paths: [`${worldId}/book-1/page-01.webp`], ttlSeconds: 600 },
+  ]);
 });

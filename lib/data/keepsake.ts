@@ -314,3 +314,37 @@ export async function getKeepsakeBook(
     expiresInSeconds: KEEPSAKE_SIGNED_URL_SECONDS,
   };
 }
+
+/**
+ * Loads ONLY the signed URL for page 1 (the book cover) for the Journal entrance card,
+ * strictly under caller RLS (never service_role) and failing safely to null so Journal stays resilient.
+ */
+export async function getKeepsakeCoverUrl(
+  supabase: SupabaseClient,
+  slug: string,
+  worldId: string,
+): Promise<string | null> {
+  if (!KEEPSAKE_SLUG_RE.test(slug)) {
+    return null;
+  }
+
+  try {
+    const { data: coverRow, error: coverErr } = await supabase
+      .from("keepsake_book_pages")
+      .select("storage_path, keepsake_books!inner(slug)")
+      .eq("world_id", worldId)
+      .eq("keepsake_books.slug", slug)
+      .eq("page_number", 1)
+      .maybeSingle<{ storage_path: string }>();
+
+    if (coverErr || !coverRow?.storage_path) {
+      const devBook = loadLocalDevBook(slug);
+      return devBook?.status === "ready" ? (devBook.pages[0]?.url ?? null) : null;
+    }
+
+    const urlMap = await signKeepsakePagePaths(supabase, [coverRow.storage_path]);
+    return urlMap.get(coverRow.storage_path) ?? null;
+  } catch {
+    return null;
+  }
+}

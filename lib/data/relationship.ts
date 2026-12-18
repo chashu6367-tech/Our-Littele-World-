@@ -1,6 +1,6 @@
 import { cache } from "react";
 import { redirect } from "next/navigation";
-import { createClient } from "@/lib/supabase/server";
+import { createClient, getSessionUser } from "@/lib/supabase/server";
 import type { RelationshipData } from "@/types/world";
 
 type ProfileRow = { id: string; display_name: string };
@@ -12,8 +12,7 @@ type WorldRow = { id: string; name: string; relationship_start_date: string | nu
  * Everything is read under the caller's RLS; the email returned is the signed-in user's own.
  */
 export const getRelationship = cache(async (): Promise<RelationshipData> => {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const [supabase, user] = await Promise.all([createClient(), getSessionUser()]);
   if (!user) redirect("/login");
   const { data: world, error } = await supabase.from("couple_worlds")
     .select("id, name, relationship_start_date, partner_one_id, partner_two_id").maybeSingle<WorldRow>();

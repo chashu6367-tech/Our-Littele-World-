@@ -107,7 +107,7 @@ export function buildUpcomingList(
       daysUntil,
       yearsAgo: null,
       byMe: m.byMe,
-      href: "/world/story",
+      href: `/world/story/${m.id}`,
     });
   }
 

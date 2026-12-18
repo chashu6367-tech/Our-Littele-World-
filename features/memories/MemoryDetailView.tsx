@@ -12,7 +12,7 @@ import { MediaGallery } from "./MediaGallery";
 import { MemoryForm } from "./MemoryForm";
 import type { MemoryDetail } from "@/types/memories";
 
-const rise = { hidden: { opacity: 0, y: 16 }, show: { opacity: 1, y: 0 } };
+const rise = { hidden: { opacity: 0, y: 8 }, show: { opacity: 1, y: 0, transition: { duration: 0.16, ease: "easeOut" as const } } };
 
 export function MemoryDetailView({ memory, worldId, meId }: { memory: MemoryDetail; worldId: string; meId: string }) {
   const router = useRouter();
@@ -31,7 +31,7 @@ export function MemoryDetailView({ memory, worldId, meId }: { memory: MemoryDeta
   }
 
   return (
-    <motion.article initial="hidden" animate="show" transition={{ staggerChildren: 0.1 }} className="mx-auto max-w-3xl space-y-8 pt-2">
+    <motion.article initial="hidden" animate="show" transition={{ staggerChildren: 0.03 }} className="mx-auto max-w-3xl space-y-8 pt-2">
       <motion.div variants={rise}><Link href="/world/memories" className="inline-flex min-h-11 items-center gap-2 text-sm text-muted transition-colors hover:text-ink"><ArrowLeft size={16} aria-hidden />All memories</Link></motion.div>
       <motion.div variants={rise}><MediaGallery media={memory.media} title={memory.title} /></motion.div>
       <motion.header variants={rise}>
