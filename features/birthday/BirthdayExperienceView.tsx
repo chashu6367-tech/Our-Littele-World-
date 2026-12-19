@@ -31,7 +31,12 @@ const TAP = { scale: 0.97 };
 function JourneyCard({ entry, partnerName, reduce }: { entry: BirthdayJourneyEntry; partnerName: string; reduce: boolean | null }) {
   const isMilestone = entry.kind === "milestone";
   return (
-    <motion.li variants={reduce ? RISE_STILL : RISE} className="relative">
+    <motion.li
+      initial={reduce ? false : { opacity: 0, y: 16 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={reduce ? { duration: 0 } : { duration: 0.35, ease: "easeOut" }}
+      className="relative"
+    >
       <span aria-hidden className="absolute -left-[1.85rem] top-7 size-2.5 rounded-full bg-rose ring-4 ring-paper" />
       <article className="surface space-y-4 p-6 sm:p-7">
         <div className="flex flex-wrap items-center gap-2 text-xs text-muted">
