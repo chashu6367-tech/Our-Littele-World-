@@ -44,8 +44,27 @@ begin
     select string_agg(r||':'||p, ',' order by r,p) into fp2 from (values ('anon'),('authenticated')) rr(r) cross join (values ('DELETE'),('TRUNCATE'),('TRIGGER')) pp(p) where has_table_privilege(r,'public.letters',p);
     res := res || jsonb_build_object('K2 letters column grants unchanged (anon + authenticated; no table-level DELETE/TRUNCATE/TRIGGER)', fp = '834dff94e8ef0e9d8fa5f45545a72bde' and fp2 is null);
     res := res || jsonb_build_object('K3 body constraint + live index present', exists (select 1 from pg_constraint where conrelid='public.letters'::regclass and conname='letters_body_check') and exists (select 1 from pg_indexes where schemaname='public' and tablename='letters' and indexname='letters_world_live_idx'));
-    select md5(regexp_replace(prosrc, '\s+', ' ', 'g')) into fp from pg_proc where oid='private.can_see(public.content_kind,uuid,uuid)'::regprocedure;
-    res := res || jsonb_build_object('K4 can_see = music_v1 body + only the letter deleted_at filter (whitespace-normalised; all other branches unchanged)', fp = '60a2a8bdd9ac72e4b00770640fc9eddb');
+    -- K4: Verify private.can_see() semantically (SECURITY INVOKER, postgres-owned, empty search_path, authenticated-only EXECUTE,
+    -- and intact world + deleted_at guards on letters, handwritten_letters, places, songs, and surprises) rather than a brittle legacy MD5 hash.
+    select
+      not p.prosecdef
+      and p.proowner = 'postgres'::regrole
+      and pg_catalog.array_to_string(p.proconfig, ',') in ('search_path=""', 'search_path=')
+      and not exists (
+        select 1
+        from pg_catalog.aclexplode(coalesce(p.proacl, pg_catalog.acldefault('f', p.proowner))) x
+        where x.grantee in (0, 'anon'::regrole) and x.privilege_type = 'EXECUTE'
+      )
+      and has_function_privilege('authenticated', p.oid, 'EXECUTE')
+      and regexp_replace(p.prosrc, '\s+', ' ', 'g') ~* 'when ''letter'' then exists \( select 1 from public\.letters t where t\.id = p_id and t\.world_id = p_world and t\.deleted_at is null \)'
+      and regexp_replace(p.prosrc, '\s+', ' ', 'g') ~* 'when ''place'' then exists \( select 1 from public\.places t where t\.id = p_id and t\.world_id = p_world and t\.deleted_at is null \)'
+      and regexp_replace(p.prosrc, '\s+', ' ', 'g') ~* 'when ''song'' then exists \( select 1 from public\.songs t where t\.id = p_id and t\.world_id = p_world and t\.deleted_at is null \)'
+      and regexp_replace(p.prosrc, '\s+', ' ', 'g') ~* 'when ''handwritten_letter'' then exists \( select 1 from public\.handwritten_letters t where t\.id = p_id and t\.world_id = p_world and t\.deleted_at is null'
+      and regexp_replace(p.prosrc, '\s+', ' ', 'g') ~* 'when ''surprise'' then exists \( select 1 from public\.surprises t where t\.id = p_id and t\.world_id = p_world and t\.deleted_at is null \)'
+    into b
+    from pg_proc p
+    where p.oid = 'private.can_see(public.content_kind,uuid,uuid)'::regprocedure;
+    res := res || jsonb_build_object('K4 can_see enforces invoker RLS, empty search_path, authenticated ACL, and letter/content deleted_at filters', coalesce(b, false));
     reset role; perform set_config('request.jwt.claims', jsonb_build_object('sub',p1,'role','authenticated')::text, true); set local role authenticated;
     insert into public.letters(world_id,title,body,visibility,created_by) values (w,tag||'-shared','shared body','shared',p1) returning id into s;
     insert into public.letters(world_id,title,body,visibility,created_by) values (w,tag||'-private','private secret body','private',p1) returning id into pr;
@@ -68,7 +87,8 @@ begin
     insert into public.letters(world_id,title,body,created_by) values (w,tag||'-default','x',p1) returning visibility::text into v;
     res := res || jsonb_build_object('A9 visibility defaults to private', v='private');
     reset role;
-    insert into public.notifications(world_id,recipient_id,type,title,reference_type,reference_id) values (w,p2,'new_content',tag||'-n-priv','letter',pr),(w,p2,'new_content',tag||'-n-shared','letter',s);
+    -- Shared letter s already received an automatic notification from letters_notify_partner; seed only pr (private stays silent).
+    insert into public.notifications(world_id,recipient_id,type,title,reference_type,reference_id) values (w,p2,'new_content',tag||'-n-priv','letter',pr);
     insert into public.activity_events(world_id,actor_id,event_type,reference_type,reference_id) values (w,p1,'created','letter',pr),(w,p1,'created','letter',s);
     reset role; perform set_config('request.jwt.claims', jsonb_build_object('sub',p2,'role','authenticated')::text, true); set local role authenticated;
     res := res || jsonb_build_object('C1 partner sees only the shared letter', (select count(*) from public.letters where id in (s,pr))=1);

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import dynamic from "next/dynamic";
 import { usePathname, useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { Plus, Settings } from "lucide-react";
 import { CREATE_OPTIONS, NAV, type NavItem } from "@/lib/nav";
@@ -14,6 +14,9 @@ import { SignOutButton } from "./SignOutButton";
 import { ThemeToggleButton } from "./ThemeToggleButton";
 import { InstallBanner } from "./InstallPrompt";
 import { AppLockWatcher } from "@/features/lock/AppLockWatcher";
+import { NotificationBellButton } from "@/features/notifications/NotificationBellButton";
+import { NotificationsDrawer } from "@/features/notifications/NotificationsDrawer";
+import type { NotificationsPageResult } from "@/types/notifications";
 
 const FormLoading = () => (
   <div role="status" aria-label="Loading form" className="mt-5 space-y-4">
@@ -60,11 +63,47 @@ function BarLink({ n, active, label }: { n: NavItem; active: boolean; label: str
   );
 }
 
-export function WorldShell({ me, meId, worldId, partner, worldName, children }: { me: string; meId: string; worldId: string; partner: string | null; worldName: string; children: React.ReactNode }) {
+const EMPTY_NOTIFICATIONS: NotificationsPageResult = { items: [], nextCursor: null, hasMore: false };
+
+export function WorldShell({
+  me,
+  meId,
+  worldId,
+  partner,
+  worldName,
+  initialNotifications = EMPTY_NOTIFICATIONS,
+  initialUnreadCount = 0,
+  initialNotificationsError = false,
+  children,
+}: {
+  me: string;
+  meId: string;
+  worldId: string;
+  partner: string | null;
+  worldName: string;
+  initialNotifications?: NotificationsPageResult;
+  initialUnreadCount?: number;
+  initialNotificationsError?: boolean;
+  children: React.ReactNode;
+}) {
   const path = usePathname();
   const router = useRouter();
-  const [sheet, setSheet] = useState<null | "create" | "memory" | "dream" | "place" | "song" | "letter" | "journal" | "milestone" | "surprise" | "calendar" | "account">(null);
+  const [sheet, setSheet] = useState<null | "create" | "memory" | "dream" | "place" | "song" | "letter" | "journal" | "milestone" | "surprise" | "calendar" | "account" | "notifications">(null);
   const [note, setNote] = useState("");
+  const [unreadCount, setUnreadCount] = useState(initialUnreadCount);
+  const [refreshSignal, setRefreshSignal] = useState(0);
+  const prevPathRef = useRef(path);
+
+  useEffect(() => {
+    setUnreadCount(initialUnreadCount);
+  }, [initialUnreadCount]);
+
+  useEffect(() => {
+    if (prevPathRef.current !== path) {
+      prevPathRef.current = path;
+      setRefreshSignal((s) => s + 1);
+    }
+  }, [path]);
   const isActive = (slug: string) => path === `/world/${slug}` || path.startsWith(`/world/${slug}/`);
   const openCreate = () => setSheet("create");
   const openMemory = () => setSheet("memory");
@@ -93,7 +132,15 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
       <div className="mx-auto flex min-h-dvh max-w-6xl">
         <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col px-5 py-6 md:flex">
           <PrefetchLink href="/world/home" className="shrink-0 px-4 font-display text-xl leading-tight">Our Little World <span aria-hidden>❤️</span></PrefetchLink>
-          <nav aria-label="Main" className="mt-6 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">{NAV.map((n) => <RailLink key={n.slug} n={n} active={isActive(n.slug)} />)}</nav>
+          <div className="mt-4 shrink-0">
+            <NotificationBellButton
+              variant="rail"
+              unreadCount={unreadCount}
+              open={sheet === "notifications"}
+              onClick={() => setSheet("notifications")}
+            />
+          </div>
+          <nav aria-label="Main" className="mt-2 flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto pr-1">{NAV.map((n) => <RailLink key={n.slug} n={n} active={isActive(n.slug)} />)}</nav>
           <div className="shrink-0 pt-3">
             <p className="px-4 pb-3 text-sm text-muted">{me}{partner && <> <span className="text-rose">&</span> {partner}</>}</p>
             <div className="flex items-center justify-between gap-2">
@@ -106,10 +153,15 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
 
         <main className="min-w-0 flex-1 px-5 pb-[calc(8rem+env(safe-area-inset-bottom))] pt-[calc(1.25rem+env(safe-area-inset-top))] md:px-10 md:pb-16 md:pt-12">
           <header className="mb-8 flex items-center justify-between gap-2 md:hidden">
-            <span className="font-display text-lg">Our Little World <span aria-hidden>❤️</span></span>
-            <div className="flex items-center gap-2">
+            <span className="min-w-0 truncate font-display text-lg">Our Little World <span aria-hidden>❤️</span></span>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <NotificationBellButton
+                unreadCount={unreadCount}
+                open={sheet === "notifications"}
+                onClick={() => setSheet("notifications")}
+              />
               <ThemeToggleButton />
-              <button onClick={() => setSheet("account")} aria-label="Account" className="grid size-11 place-items-center rounded-full bg-blush font-medium text-rose">{initial}</button>
+              <button onClick={() => setSheet("account")} aria-label="Account" className="grid size-11 shrink-0 place-items-center rounded-full bg-blush font-medium text-rose">{initial}</button>
             </div>
           </header>
           <InstallBanner />
@@ -165,6 +217,17 @@ export function WorldShell({ me, meId, worldId, partner, worldName, children }: 
         <Sheet open={sheet === "calendar"} onClose={() => setSheet(null)} title="New calendar moment">
           <CalendarEventForm worldId={worldId} meId={meId} onCancel={() => setSheet(null)} onDone={() => { setSheet(null); router.push("/world/calendar"); router.refresh(); }} />
         </Sheet>
+        <NotificationsDrawer
+          open={sheet === "notifications"}
+          onClose={() => setSheet(null)}
+          worldId={worldId}
+          meId={meId}
+          unreadCount={unreadCount}
+          onUnreadCountChange={setUnreadCount}
+          initialInbox={initialNotifications}
+          initialError={initialNotificationsError}
+          refreshSignal={refreshSignal}
+        />
         <Sheet open={sheet === "account"} onClose={() => setSheet(null)} title="Your account">
           <p className="mt-4 font-display text-xl">{me}{partner && <> <span className="italic text-rose">&</span> {partner}</>}</p>
           <p className="mt-1 text-sm text-muted">{worldName}</p>

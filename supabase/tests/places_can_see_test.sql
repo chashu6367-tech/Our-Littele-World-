@@ -22,7 +22,8 @@ begin
     insert into public.timeline_events(world_id,title,event_date,event_type,reference_id,created_by,visibility) values (w,'T-tl','2026-01-01','place',s,p1,'shared');
     res := res || jsonb_build_object('P1e creator can react + add timeline event on live place', true);
     reset role;
-    insert into public.notifications(world_id,recipient_id,type,title,reference_type,reference_id) values (w,p2,'new_content','T-n2','place',s),(w,p1,'new_content','T-n1','place',s);
+    -- Partner p2 already received an automatic notification from places_notify_partner; seed only creator p1's row for P2p.
+    insert into public.notifications(world_id,recipient_id,type,title,reference_type,reference_id) values (w,p1,'new_content','T-n1','place',s);
     insert into public.activity_events(world_id,actor_id,event_type,reference_type,reference_id) values (w,p1,'created','place',s);
     perform set_config('request.jwt.claims', jsonb_build_object('sub',p2,'role','authenticated')::text, true); set local role authenticated;
     b := private.can_see('place',s,w); res := res || jsonb_build_object('P1b partner can_see live shared place', b);
